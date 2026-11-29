@@ -18,7 +18,7 @@
 | Android build tools   | 35.0.0 and 36.0.0 |
 | Android NDK           | 27.1.12297006     |
 | CMake                 | 3.22.1            |
-| Xcode                 | 26.6 (17F113)     |
+| Xcode                 | 27.2 (27B52)      |
 | CocoaPods             | 1.17.0            |
 | Maestro               | 2.12.0            |
 

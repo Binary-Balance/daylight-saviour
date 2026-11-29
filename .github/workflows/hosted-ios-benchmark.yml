@@ -3,14 +3,6 @@ name: Hosted iOS Release benchmark
 on:
   workflow_dispatch:
     inputs:
-      runner:
-        description: Standard macOS runner to benchmark
-        required: true
-        default: macos-26
-        type: choice
-        options:
-          - macos-26
-          - macos-26-intel
       cache_mode:
         description: Start a fresh cold run or resume its matching cache generation
         required: true
@@ -30,8 +22,8 @@ permissions:
 
 jobs:
   benchmark:
-    if: ${{ (inputs.runner == 'macos-26' || inputs.runner == 'macos-26-intel') && (inputs.cache_mode == 'cold' || inputs.cache_mode == 'warm') }}
-    runs-on: ${{ inputs.runner }}
+    if: ${{ inputs.cache_mode == 'cold' || inputs.cache_mode == 'warm' }}
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
       CACHE_AND_SUMMARY_RESERVE_SECONDS: 300
@@ -40,8 +32,8 @@ jobs:
       EXPO_PUBLIC_CHANGE_REMINDER_TEST_BUILD: 'true'
       EXPO_PUBLIC_REMINDER_REGISTRATION_URL: https://reminders.example.test/reminder-subscriptions
       JOB_LIMIT_SECONDS: 1800
-      XCODE_BUILD: 17F113
-      XCODE_VERSION: '26.6'
+      XCODE_BUILD: 27B52
+      XCODE_VERSION: '27.2'
     steps:
       - name: Start benchmark budget
         id: benchmark-start
@@ -271,7 +263,7 @@ jobs:
             echo '## Hosted iOS Release benchmark'
             echo
             echo "- Source SHA: $GITHUB_SHA"
-            echo "- Requested runner: ${{ inputs.runner }}; observed: ${{ steps.runtime.outputs.platform }} / ${{ steps.runtime.outputs.architecture }}; image: ${{ steps.runtime.outputs.image_os }} ${{ steps.runtime.outputs.image_version }}"
+            echo "- Runner observed: ${{ steps.runtime.outputs.platform }} / ${{ steps.runtime.outputs.architecture }}; image: ${{ steps.runtime.outputs.image_os }} ${{ steps.runtime.outputs.image_version }}"
             echo "- Runtime: Node ${{ steps.runtime.outputs.node }}"
             echo "- Toolchain: Xcode ${{ steps.xcode.outputs.version }} (${{ steps.xcode.outputs.build }}); CocoaPods ${{ steps.cocoapods.outputs.version }}"
             echo "- Cache mode: ${{ inputs.cache_mode }}; origin: ${{ steps.cache-contract.outputs.origin }}; hit: ${{ steps.cache-contract.outputs.hit }}"

@@ -7,15 +7,9 @@ const workflow = await readFile(
   'utf8',
 );
 
-test('limits the manual benchmark to the two standard hosted macOS runners', () => {
+test('limits the manual benchmark to the standard hosted Xcode 27 runner', () => {
   assert.match(workflow, /^  workflow_dispatch:/m);
-  assert.match(
-    workflow,
-    /options:\n          - macos-26\n          - macos-26-intel/,
-  );
-  assert.match(workflow, /inputs\.runner == 'macos-26'/);
-  assert.match(workflow, /inputs\.runner == 'macos-26-intel'/);
-  assert.match(workflow, /runs-on: \$\{\{ inputs\.runner \}\}/);
+  assert.match(workflow, /runs-on: xcode-27\n/);
   assert.match(workflow, /timeout-minutes: 30/);
   assert.match(
     workflow,
@@ -25,8 +19,8 @@ test('limits the manual benchmark to the two standard hosted macOS runners', () 
 });
 
 test('uses the pinned unsigned release toolchain', () => {
-  assert.match(workflow, /XCODE_VERSION: '26\.6'/);
-  assert.match(workflow, /XCODE_BUILD: 17F113/);
+  assert.match(workflow, /XCODE_VERSION: '27\.2'/);
+  assert.match(workflow, /XCODE_BUILD: 27B52/);
   assert.match(workflow, /COCOAPODS_VERSION: 1\.17\.0/);
   assert.match(workflow, /EXPO_PUBLIC_CHANGE_REMINDER_TEST_BUILD: 'true'/);
   assert.match(workflow, /version=\$\(pod --version\)/);
