@@ -123,7 +123,7 @@ jobs:
             ${{ runner.temp }}/maestro-reports
 
   ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     # Long scrolls at the largest text size and a slow first bundle need
     # more than an hour.
     timeout-minutes: 90
@@ -132,7 +132,7 @@ jobs:
       # Maestro's iOS driver missed its default start-up time on hosted
       # runners twice.
       MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000'
-      XCODE_VERSION: '26.6'
+      XCODE_VERSION: '27.2'
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
