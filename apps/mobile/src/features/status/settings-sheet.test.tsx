@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Modal, ScrollView, StyleSheet, Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { daylightSaviourPalettes } from '../../theme';
 import SettingsSheet from './settings-sheet';
@@ -40,6 +41,13 @@ describe('SettingsSheet', () => {
       expect(screen.getByText(/Home Time Zone: Sydney/)).toBeTruthy();
       expect(screen.getByText('Freshness details')).toBeTruthy();
       expect(screen.queryByText(/not available|version|arrive/i)).toBeNull();
+      // The modal needs its own provider, or iOS applies no insets in it.
+      expect(
+        screen
+          .UNSAFE_getByType(Modal)
+          .findByType(SafeAreaProvider)
+          .findByProps({ testID: 'settings-modal-safe-area' }),
+      ).toBeTruthy();
       expect(
         screen.getByTestId('settings-modal-safe-area').props.edges,
       ).toMatchObject({ bottom: 'additive', top: 'additive' });

@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { australianEnglish as copy } from '@daylight-saviour/copy';
 
 import { displayTextMaxScale, type DaylightSaviourPalette } from '../../theme';
@@ -58,56 +58,64 @@ export default function SettingsSheet({
         transparent
         visible={open}
       >
-        <SafeAreaView
-          edges={['top', 'right', 'bottom', 'left']}
-          style={styles.modalSafeArea}
-          testID="settings-modal-safe-area"
-        >
-          <View style={styles.modalBackdrop}>
-            <ScrollView
-              accessibilityViewIsModal
-              contentContainerStyle={styles.settingsSheet}
-              style={[
-                styles.settingsScroll,
-                { backgroundColor: palette.surface },
-              ]}
-            >
-              <Text style={[styles.metadata, { color: palette.secondaryInk }]}>
-                {copy.settings.appDetailsHeading}
-              </Text>
-              <Text
-                accessibilityRole="header"
-                maxFontSizeMultiplier={displayTextMaxScale(
-                  styles.heading.fontSize,
-                )}
-                style={[styles.heading, { color: palette.ink }]}
-              >
-                {copy.settings.heading}
-              </Text>
-              <Text style={[styles.body, { color: palette.ink }]}>
-                {copy.settings.homeTimeZone(facts.friendlyZoneLabel)}
-              </Text>
-              {dataFreshness}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setOpen(false)}
+        {/*
+          On iOS the modal's views are outside the app's provider, and without
+          one a safe-area view keeps the zero insets it read before layout.
+        */}
+        <SafeAreaProvider>
+          <SafeAreaView
+            edges={['top', 'right', 'bottom', 'left']}
+            style={styles.modalSafeArea}
+            testID="settings-modal-safe-area"
+          >
+            <View style={styles.modalBackdrop}>
+              <ScrollView
+                accessibilityViewIsModal
+                contentContainerStyle={styles.settingsSheet}
                 style={[
-                  styles.closeButton,
-                  { backgroundColor: palette.actionFill },
+                  styles.settingsScroll,
+                  { backgroundColor: palette.surface },
                 ]}
               >
                 <Text
+                  style={[styles.metadata, { color: palette.secondaryInk }]}
+                >
+                  {copy.settings.appDetailsHeading}
+                </Text>
+                <Text
+                  accessibilityRole="header"
+                  maxFontSizeMultiplier={displayTextMaxScale(
+                    styles.heading.fontSize,
+                  )}
+                  style={[styles.heading, { color: palette.ink }]}
+                >
+                  {copy.settings.heading}
+                </Text>
+                <Text style={[styles.body, { color: palette.ink }]}>
+                  {copy.settings.homeTimeZone(facts.friendlyZoneLabel)}
+                </Text>
+                {dataFreshness}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setOpen(false)}
                   style={[
-                    styles.closeButtonText,
-                    { color: palette.onActionFill },
+                    styles.closeButton,
+                    { backgroundColor: palette.actionFill },
                   ]}
                 >
-                  {copy.settings.closeButton}
-                </Text>
-              </Pressable>
-            </ScrollView>
-          </View>
-        </SafeAreaView>
+                  <Text
+                    style={[
+                      styles.closeButtonText,
+                      { color: palette.onActionFill },
+                    ]}
+                  >
+                    {copy.settings.closeButton}
+                  </Text>
+                </Pressable>
+              </ScrollView>
+            </View>
+          </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
     </Fragment>
   );
