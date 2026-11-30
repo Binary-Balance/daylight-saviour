@@ -55,16 +55,16 @@ const startAnnouncements: Partial<Record<Kind, string>> = {
   saving: copy.changeReminders.saving.body,
 };
 
-// Announces registration and deletion starting and finishing, once each. Live
-// regions do not suit this: iOS ignores them, and on Android the enabled text
-// would be read on every launch and return to the app, because the card
-// restores itself. `actedRef` is true after an action in the card. Returns the
-// ref for the card's message.
+// Announces registration and deletion starting, and a new outcome from
+// rechecking a blocked permission on return to the app. `useFocusAfterAction`
+// reads the outcome of an action. Live regions do not suit this: iOS ignores
+// them, and on Android the enabled text would be read on every launch and
+// return to the app, because the card restores itself. Returns the ref for the
+// card's message.
 function useProgressAnnouncements(
   kind: Kind,
   outcome: string | undefined,
   failure: boolean,
-  actedRef: RefObject<boolean>,
 ) {
   const message = useRef<Text>(null);
   const previousKind = useRef(kind);
@@ -83,17 +83,15 @@ function useProgressAnnouncements(
     } else if (
       startAnnouncements[previous] !== undefined &&
       outcome !== undefined &&
-      !(recheckingBlock.current && kind === 'os-blocked') &&
-      // After an action, focus moves to the card, which reads the outcome. An
-      // announcement as well was cut off.
-      !actedRef.current
+      recheckingBlock.current &&
+      kind !== 'os-blocked'
     ) {
       if (!failure) {
         AccessibilityInfo.announceForAccessibility(outcome);
       } else if (Platform.OS === 'ios') {
-        // VoiceOver moved to the retry button and cut off an announced failure.
-        // Focus on the message reads it first. Android's alert region reads it
-        // already.
+        // VoiceOver may move to the retry button and cut off an announced
+        // failure, as it did after an action. Focus on the message reads it
+        // first. Android's alert region reads it already.
         // React Native passes this render to iOS only after this task, so a
         // focus event sent sooner finds no view. The next task runs after it.
         const timer = setTimeout(() => {
@@ -104,7 +102,7 @@ function useProgressAnnouncements(
         return () => clearTimeout(timer);
       }
     }
-  }, [kind, outcome, failure, actedRef]);
+  }, [kind, outcome, failure]);
   return message;
 }
 
@@ -529,12 +527,10 @@ export default function ChangeReminderSection({
     actedRef.current = true;
     dispatch(event);
   };
-  // Announcements run first: they need `actedRef`, which focus then clears.
   const message = useProgressAnnouncements(
     snapshot.kind,
     card.tone === 'busy' ? undefined : card.content.body,
     card.tone === 'error',
-    actedRef,
   );
   const heading = useFocusAfterAction(
     snapshot.kind,

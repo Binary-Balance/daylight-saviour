@@ -642,6 +642,7 @@ describe('announcements', () => {
       expect(focused()).toEqual([]);
 
       fireEvent.press(screen.getByRole('button', { name: content.retry }));
+      expect(screen.queryByText(content.body)).toBeNull();
       await screen.findByText(content.body);
       await settleFocus();
 
