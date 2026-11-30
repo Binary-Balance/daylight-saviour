@@ -1294,45 +1294,94 @@ describe('Change Reminder session', () => {
     stop();
   });
 
-  // Any return to the app restores the card, even pulling down Control
-  // Centre on iOS, so the wait message must survive it.
-  it('still says to wait after a throttled deletion when the app returns', async () => {
+  // Any return to the app counts, even pulling down Control Centre on iOS.
+  it('still says to wait after a throttled registration when the app returns', async () => {
     const restore = jest.fn(
-      async (): Promise<ChangeReminderRestoreResult> => registered,
+      async (): Promise<ChangeReminderRestoreResult> => ({
+        kind: 'unregistered',
+      }),
     );
-    const { session, stop } = await startEnabledSession({
-      disable: jest.fn(async () => ({
-        kind: 'failed' as const,
-        throttled: true as const,
-      })),
+    const throttled = { kind: 'failed' as const, throttled: true as const };
+    const { session } = createSession({
+      enable: jest.fn(async () => throttled),
       restore,
     });
-    session.dispatch({
-      type: 'change-preferences',
-      preferences: { oneDayEnabled: false, oneWeekEnabled: false },
-    });
-    session.dispatch({ type: 'confirm-disable' });
-    await waitForSnapshot(
-      session,
-      (snapshot) => snapshot.kind === 'disable-failed',
-    );
-    restore.mockResolvedValue({
-      homeTimeZone: 'Australia/Sydney',
-      kind: 'deleting',
-      preferences: bothTimings,
-    });
+    const stop = session.start();
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'untouched');
+    session.dispatch({ type: 'show-explainer' });
+    session.dispatch({ type: 'enable' });
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'failed');
 
     session.dispatch({ type: 'foreground' });
 
     await flush();
-    expect(restore).toHaveBeenCalledTimes(2);
-    expect(session.getSnapshot()).toEqual({
-      kind: 'disable-failed',
-      preferences: bothTimings,
-      throttled: true,
-    });
+    expect(restore).toHaveBeenCalledTimes(1);
+    expect(session.getSnapshot()).toEqual(throttled);
     stop();
   });
+
+  it('restores an unthrottled failed registration when the app returns', async () => {
+    const restore = jest
+      .fn()
+      .mockResolvedValueOnce({ kind: 'unregistered' })
+      .mockResolvedValueOnce(registered);
+    const { session } = createSession({
+      enable: jest.fn(async () => ({ kind: 'failed' as const })),
+      restore,
+    });
+    const stop = session.start();
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'untouched');
+    session.dispatch({ type: 'show-explainer' });
+    session.dispatch({ type: 'enable' });
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'failed');
+
+    session.dispatch({ type: 'foreground' });
+
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'enabled');
+    stop();
+  });
+
+  it.each([
+    { restores: 1, throttled: true as const },
+    { restores: 2, throttled: undefined },
+  ])(
+    'restores a failed deletion when the app returns unless throttled: $throttled',
+    async ({ restores, throttled }) => {
+      const failure = throttled === undefined ? {} : { throttled };
+      const restore = jest.fn(
+        async (): Promise<ChangeReminderRestoreResult> => registered,
+      );
+      const { session, stop } = await startEnabledSession({
+        disable: jest.fn(async () => ({ kind: 'failed' as const, ...failure })),
+        restore,
+      });
+      session.dispatch({
+        type: 'change-preferences',
+        preferences: { oneDayEnabled: false, oneWeekEnabled: false },
+      });
+      session.dispatch({ type: 'confirm-disable' });
+      await waitForSnapshot(
+        session,
+        (snapshot) => snapshot.kind === 'disable-failed',
+      );
+      restore.mockResolvedValue({
+        homeTimeZone: 'Australia/Sydney',
+        kind: 'deleting',
+        preferences: bothTimings,
+      });
+
+      session.dispatch({ type: 'foreground' });
+
+      await flush();
+      expect(restore).toHaveBeenCalledTimes(restores);
+      expect(session.getSnapshot()).toEqual({
+        kind: 'disable-failed',
+        preferences: bothTimings,
+        ...failure,
+      });
+      stop();
+    },
+  );
 
   it('shows a failure when a token refresh fails for good', async () => {
     const { session, stop } = await startEnabledSession();

@@ -248,22 +248,9 @@ export function createChangeReminderSession({
         case 'unregistered':
           publish({ kind: 'untouched' });
           break;
-        case 'deleting': {
-          // Any return to the app restores the card, even pulling down Control
-          // Centre on iOS. A throttled deletion must keep saying to wait.
-          const throttled =
-            snapshot.kind === 'disable-failed' && snapshot.throttled === true;
-          publish(
-            throttled
-              ? {
-                  kind: 'disable-failed',
-                  preferences: result.preferences,
-                  throttled,
-                }
-              : { kind: 'disable-failed', preferences: result.preferences },
-          );
+        case 'deleting':
+          publish({ kind: 'disable-failed', preferences: result.preferences });
           break;
-        }
         case 'pending':
           restorePending(expectedGeneration, result);
           break;
@@ -398,6 +385,10 @@ export function createChangeReminderSession({
   }
 
   function onForeground() {
+    // Any return to the app counts, even pulling down Control Centre on iOS.
+    // A restore now would send a refused registration again and lose the
+    // message saying to wait.
+    if ('throttled' in snapshot) return;
     switch (snapshot.kind) {
       case 'saving':
       case 'saving-preferences':
