@@ -386,8 +386,8 @@ export function createChangeReminderSession({
 
   function onForeground() {
     // Any return to the app counts, even pulling down Control Centre on iOS.
-    // A restore now would send a refused registration again and lose the
-    // message saying to wait.
+    // A restore now would lose the message saying to wait, and send a refused
+    // registration again.
     if ('throttled' in snapshot) return;
     switch (snapshot.kind) {
       case 'saving':
