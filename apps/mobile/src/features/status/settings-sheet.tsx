@@ -59,7 +59,7 @@ export default function SettingsSheet({
         visible={open}
       >
         <SafeAreaView
-          edges={['right', 'bottom', 'left']}
+          edges={['top', 'right', 'bottom', 'left']}
           style={styles.modalSafeArea}
           testID="settings-modal-safe-area"
         >
@@ -139,12 +139,13 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   modalBackdrop: {
-    backgroundColor: 'rgba(8, 20, 38, 0.72)',
     flex: 1,
     justifyContent: 'flex-end',
     padding: 16,
   },
+  // Dims behind the system bars too, not just inside them.
   modalSafeArea: {
+    backgroundColor: 'rgba(8, 20, 38, 0.72)',
     flex: 1,
   },
   settingsButton: {

@@ -42,7 +42,7 @@ describe('SettingsSheet', () => {
       expect(screen.queryByText(/not available|version|arrive/i)).toBeNull();
       expect(
         screen.getByTestId('settings-modal-safe-area').props.edges,
-      ).toMatchObject({ bottom: 'additive', top: 'off' });
+      ).toMatchObject({ bottom: 'additive', top: 'additive' });
 
       fireEvent.press(screen.getByRole('button', { name: 'Close settings' }));
       expect(screen.queryByRole('header', { name: 'Settings' })).toBeNull();
