@@ -391,6 +391,8 @@ describe('announcements', () => {
       const test = setup({
         fetchImplementation: inOrder(
           Promise.resolve(Response.json(registration)),
+          Promise.resolve(new Response(null, { status: 204 })),
+          Promise.resolve(new Response(null, { status: 204 })),
         ),
         prompt: async () => blocked,
       });
@@ -416,6 +418,40 @@ describe('announcements', () => {
       await settleFocus();
       expect(spoken()).toEqual([enabledBody]);
       expect(focused()).toEqual([]);
+      announce.mockClear();
+
+      // Actions after the recheck are read as usual, by focus alone.
+      const oneDayBody = copy.changeReminders.enabled.body({
+        oneDayEnabled: true,
+        oneWeekEnabled: false,
+      });
+      fireEvent(
+        screen.getByLabelText(copy.changeReminders.accessibility.oneWeek),
+        'valueChange',
+        false,
+      );
+      await screen.findByText(oneDayBody);
+      await settleFocus();
+      expect(spoken()).toEqual([]);
+      expect(focused()).toEqual([[oneDayBody, 'focus']]);
+
+      fireEvent(
+        screen.getByLabelText(copy.changeReminders.accessibility.oneDay),
+        'valueChange',
+        false,
+      );
+      focus.mockClear();
+      fireEvent.press(
+        screen.getByRole('button', {
+          name: copy.changeReminders.disableConfirmation.confirm,
+        }),
+      );
+      await screen.findByText(copy.changeReminders.disabled.body);
+      await settleFocus();
+      expect(spoken()).toEqual([copy.changeReminders.disabling]);
+      expect(focused()).toEqual([
+        [copy.changeReminders.disabled.heading, 'focus'],
+      ]);
     },
   );
 
