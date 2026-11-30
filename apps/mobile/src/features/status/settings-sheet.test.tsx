@@ -50,7 +50,12 @@ describe('SettingsSheet', () => {
       ).toBeTruthy();
       expect(
         screen.getByTestId('settings-modal-safe-area').props.edges,
-      ).toMatchObject({ bottom: 'additive', top: 'additive' });
+      ).toEqual({
+        bottom: 'additive',
+        left: 'additive',
+        right: 'additive',
+        top: 'additive',
+      });
 
       fireEvent.press(screen.getByRole('button', { name: 'Close settings' }));
       expect(screen.queryByRole('header', { name: 'Settings' })).toBeNull();
