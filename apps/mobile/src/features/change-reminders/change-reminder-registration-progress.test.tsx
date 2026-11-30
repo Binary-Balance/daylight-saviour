@@ -563,6 +563,122 @@ describe('announcements', () => {
   );
 
   it.each(['android', 'ios'] as const)(
+    'on %s reads a failed timing change',
+    async (platform) => {
+      jest.replaceProperty(Platform, 'OS', platform);
+      const test = setup({
+        fetchImplementation: inOrder(
+          Promise.resolve(Response.json(registration)),
+          Promise.resolve(Response.json({}, { status: 500 })),
+        ),
+      });
+      await startRegistration(test.adapters);
+      await screen.findByText(enabledBody);
+      await settleFocus();
+      announce.mockClear();
+      focus.mockClear();
+
+      fireEvent(
+        screen.getByLabelText(copy.changeReminders.accessibility.oneWeek),
+        'valueChange',
+        false,
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        copy.changeReminders.preferencesFailed.body,
+      );
+      await settleFocus();
+
+      expect(spoken()).toEqual([]);
+      expect(focused()).toEqual(
+        failureFocus(copy.changeReminders.preferencesFailed.body)[platform],
+      );
+    },
+  );
+
+  const retries: readonly {
+    readonly content: { readonly body: string; readonly retry: string };
+    readonly overrides: Partial<
+      Pick<ChangeReminderAdapters, 'restore' | 'updateHomeTimeZone'>
+    >;
+    readonly retried: string;
+  }[] = [
+    {
+      content: copy.changeReminders.loadFailed,
+      overrides: { restore: () => Promise.reject(new Error('Offline')) },
+      retried: 'status check',
+    },
+    {
+      content: copy.changeReminders.zoneFailed,
+      overrides: {
+        restore: async () => ({
+          homeTimeZone: 'Australia/Sydney',
+          kind: 'pending',
+        }),
+        updateHomeTimeZone: () => Promise.reject(new Error('Offline')),
+      },
+      retried: 'Home Time Zone update',
+    },
+  ];
+  it.each(
+    retries.flatMap((retry) => [
+      { ...retry, platform: 'android' as const },
+      { ...retry, platform: 'ios' as const },
+    ]),
+  )(
+    'on $platform reads a failed $retried only after its retry',
+    async ({ content, overrides, platform }) => {
+      jest.replaceProperty(Platform, 'OS', platform);
+      const test = setup({ fetchImplementation: inOrder() });
+      render(
+        <ChangeReminderSection
+          adapters={{ ...test.adapters, ...overrides }}
+          homeTimeZone="Australia/Sydney"
+          palette={daylightSaviourPalettes.light}
+        />,
+        { createNodeMock: (element) => element },
+      );
+      await screen.findByText(content.body);
+      await settleFocus();
+      expect(focused()).toEqual([]);
+
+      fireEvent.press(screen.getByRole('button', { name: content.retry }));
+      await screen.findByText(content.body);
+      await settleFocus();
+
+      expect(spoken()).toEqual([]);
+      expect(focused()).toEqual(failureFocus(content.body)[platform]);
+    },
+  );
+
+  it.each(['android', 'ios'] as const)(
+    'on %s reads a new failure from rechecking a blocked permission',
+    async (platform) => {
+      jest.replaceProperty(Platform, 'OS', platform);
+      const test = setup({
+        fetchImplementation: inOrder(
+          Promise.resolve(Response.json({}, { status: 500 })),
+        ),
+        prompt: async () => blocked,
+      });
+      await startRegistration(test.adapters);
+      await screen.findByText(copy.changeReminders.osBlocked.body);
+      await settleFocus();
+      announce.mockClear();
+      focus.mockClear();
+
+      test.setPermission(granted);
+      await act(async () => returnToApp?.('active'));
+      await screen.findByText(copy.changeReminders.failed.body);
+      await settleFocus();
+
+      expect(spoken()).toEqual([]);
+      expect(focused()).toEqual(
+        failureFocus(copy.changeReminders.failed.body)[platform],
+      );
+    },
+  );
+
+  it.each(['android', 'ios'] as const)(
     'on %s reads deletion starting and its outcome once each',
     async (platform) => {
       jest.replaceProperty(Platform, 'OS', platform);

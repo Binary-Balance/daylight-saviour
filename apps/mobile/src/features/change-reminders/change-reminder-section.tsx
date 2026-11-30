@@ -83,18 +83,17 @@ function useProgressAnnouncements(
     } else if (
       startAnnouncements[previous] !== undefined &&
       outcome !== undefined &&
-      !(recheckingBlock.current && kind === 'os-blocked')
+      !(recheckingBlock.current && kind === 'os-blocked') &&
+      // After an action, focus moves to the card, which reads the outcome. An
+      // announcement as well was cut off.
+      !actedRef.current
     ) {
       if (!failure) {
-        // After an action, focus moves to the card, which reads the outcome.
-        // An announcement as well was cut off.
-        if (!actedRef.current) {
-          AccessibilityInfo.announceForAccessibility(outcome);
-        }
+        AccessibilityInfo.announceForAccessibility(outcome);
       } else if (Platform.OS === 'ios') {
-        // The retry button takes the place of the control VoiceOver was on,
-        // so VoiceOver moved to it and cut off an announced failure. Focus on
-        // the message reads it first. Android's alert region reads it already.
+        // VoiceOver moved to the retry button and cut off an announced failure.
+        // Focus on the message reads it first. Android's alert region reads it
+        // already.
         // React Native passes this render to iOS only after this task, so a
         // focus event sent sooner finds no view. The next task runs after it.
         const timer = setTimeout(() => {
@@ -114,10 +113,9 @@ function useProgressAnnouncements(
 // screen, and neither read the card's new state. So once the card settles
 // after an action in it, focus moves to its heading, or to its message when it
 // has none. The enabled card's message names the timings that are on, so it
-// takes focus there. Restores and rechecks are not actions, so they never move
-// focus. Errors never take focus here: Android reads them as alerts, and iOS
-// focuses a failed registration or deletion above. Returns the ref for the
-// card's heading.
+// takes focus there. So does an error's message, but only on iOS: Android
+// already reads it as an alert. Restores and rechecks are not actions, so they
+// never move focus here. Returns the ref for the card's heading.
 function useFocusAfterAction(
   kind: Kind,
   tone: Card['tone'],
@@ -128,13 +126,13 @@ function useFocusAfterAction(
   useEffect(() => {
     if (!actedRef.current || tone === 'busy') return;
     actedRef.current = false;
-    if (tone === 'error') return;
+    if (tone === 'error' && Platform.OS !== 'ios') return;
     // Sent during this effect, the event reached a view Android had created
     // but not yet put on screen, and Android dropped it. The next task runs
     // after React Native has passed this render to the platform.
     const timer = setTimeout(() => {
       const target =
-        kind === 'enabled'
+        kind === 'enabled' || tone === 'error'
           ? message.current
           : (heading.current ?? message.current);
       if (target !== null) {
