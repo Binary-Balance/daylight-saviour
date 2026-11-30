@@ -36,7 +36,8 @@ function response(overrides: Partial<ChangeReminderNotificationContent> = {}) {
 // (PUB-246): Firebase keeps the title and body out of the launch intent and
 // adds its own keys beside the reminder fields. Values are made up.
 const trayContent: ChangeReminderNotificationContent = {
-  body: null,
+  // Expo leaves the body out of a tray tap, despite its type.
+  body: undefined as unknown as null,
   data: {
     ...payload,
     collapse_key: 'com.example.app',
@@ -272,7 +273,7 @@ describe('Change Reminder notification runtime', () => {
         title: 'Change Reminder',
       });
 
-    // Android shows a foreground reminder itself, so its tap has all its copy.
+    // Expo shows a foreground Android reminder, so its tap has all its copy.
     it.each([
       ['Android', 'the body', dataCopy],
       ['Android', 'the warned body', { ...dataCopy, body: warnedBody }],
