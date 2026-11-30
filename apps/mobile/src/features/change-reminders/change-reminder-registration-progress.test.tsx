@@ -772,6 +772,13 @@ describe('when the service refuses too many requests', () => {
       copy.changeReminders.failed.throttledBody,
     );
     expect(screen.getByText(copy.changeReminders.failed.heading)).toBeTruthy();
+    // The saved registration must not be sent again.
+    await act(async () => returnToApp?.('active'));
+    await settleFocus();
+    expect(test.request).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      copy.changeReminders.failed.throttledBody,
+    );
     expect(
       screen.getByRole('button', { name: copy.changeReminders.failed.retry }),
     ).toBeTruthy();

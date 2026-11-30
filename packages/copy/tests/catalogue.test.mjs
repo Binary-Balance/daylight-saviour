@@ -110,6 +110,10 @@ describe('Australian-English copy catalogue', () => {
       'Turning off both timings deletes this app’s Change Reminders registration. You can enable reminders again later.',
     );
     assert.equal(
+      reminders.explainer.body,
+      'One week and one day before your clocks change, following your Home Time Zone as you travel. Best effort, no account, and we store only what’s needed to send them and prevent abuse.',
+    );
+    assert.equal(
       reminders.disabled.body,
       'Change Reminders are disabled on this device.',
     );
