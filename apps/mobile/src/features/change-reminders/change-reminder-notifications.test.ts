@@ -272,26 +272,35 @@ describe('Change Reminder notification runtime', () => {
         title: 'Change Reminder',
       });
 
+    // Android shows a foreground reminder itself, so its tap has all its copy.
     it.each([
-      ['the body', dataCopy],
-      ['the warned body', { ...dataCopy, body: warnedBody }],
-    ])('shows and opens a reminder that repeats %s', async (_name, copy) => {
-      const sent = {
-        ...content,
-        body: copy.body,
-        data: { ...payload, ...copy },
-      };
-      const test = harness({ coldResponse: response(sent) });
-      const stop = await test.runtime.start();
+      ['Android', 'the body', dataCopy],
+      ['Android', 'the warned body', { ...dataCopy, body: warnedBody }],
+      ['iOS', 'the body', dataCopy],
+      ['iOS', 'the warned body', { ...dataCopy, body: warnedBody }],
+    ])(
+      'on %s shows and opens a reminder that repeats %s',
+      async (platform, _name, copy) => {
+        const sent = {
+          ...content,
+          body: copy.body,
+          data: { ...payload, ...copy },
+        };
+        const test = harness({
+          coldResponse: response(sent),
+          trayTapsLackCopy: platform === 'Android',
+        });
+        const stop = await test.runtime.start();
 
-      expect(test.taps).toEqual([tap]);
-      await expect(
-        test
-          .notificationHandler()
-          ?.handleNotification({ request: { content: sent } }),
-      ).resolves.toMatchObject({ shouldShowBanner: true });
-      stop();
-    });
+        expect(test.taps).toEqual([tap]);
+        await expect(
+          test
+            .notificationHandler()
+            ?.handleNotification({ request: { content: sent } }),
+        ).resolves.toMatchObject({ shouldShowBanner: true });
+        stop();
+      },
+    );
 
     it('opens a tap whose only copy is in its data', async () => {
       const test = harness({
