@@ -70,24 +70,38 @@ export function parseChangeReminderTap(
   }
 }
 
+interface NotificationCopy {
+  readonly body?: unknown;
+  readonly title?: unknown;
+}
+
 // The service sends the warned body in place of the body once a subscription
 // has been silent for a year, so both are reviewed copy.
-function hasReviewedCopy(content: ChangeReminderNotificationContent) {
-  const { body, title, warnedBody } = copy.changeReminders.notification;
+function isReviewedCopy({ body, title }: NotificationCopy) {
+  const reviewed = copy.changeReminders.notification;
   return (
-    content.title === title &&
-    (content.body === body || content.body === warnedBody)
+    title === reviewed.title &&
+    (body === reviewed.body || body === reviewed.warnedBody)
   );
+}
+
+// The service may repeat the copy in the data, for a tap that arrives without
+// some of its own.
+function readContent(content: ChangeReminderNotificationContent) {
+  const { body, title, ...data } = {
+    ...(content.data as Record<string, unknown> | null | undefined),
+  };
+  return {
+    data,
+    sentCopy: { body: content.body ?? body, title: content.title ?? title },
+  };
 }
 
 function reviewedTap(
   content: ChangeReminderNotificationContent,
 ): ReviewedNotificationTap | null {
-  const reminderTap = parseChangeReminderTap(content.data);
-  if (reminderTap !== null && hasReviewedCopy(content)) {
-    return reminderTap;
-  }
-  return null;
+  const { data, sentCopy } = readContent(content);
+  return isReviewedCopy(sentCopy) ? parseChangeReminderTap(data) : null;
 }
 
 const reminderFields = [
@@ -100,15 +114,16 @@ const reminderFields = [
 
 // An Android tray tap reaches the app through its launch intent. Firebase
 // keeps the notification's title and body out of that intent and adds its
-// own keys beside the reminder fields (PUB-246), so the copy cannot be
-// checked. Only a tap that carries no copy at all is judged on the reminder
-// fields alone.
+// own keys beside the reminder fields (PUB-246). Expo fills the title, but not
+// the body, from the data. A tap that carries no copy at all, even in its
+// data, is judged on the reminder fields alone.
 function trayTap(
   content: ChangeReminderNotificationContent,
 ): ReviewedNotificationTap | null {
-  if (content.title != null || content.body != null) return null;
-  if (typeof content.data !== 'object' || content.data === null) return null;
-  const data = content.data as Record<string, unknown>;
+  if (content.body != null) return null;
+  const { data, sentCopy } = readContent(content);
+  const lacksCopy = sentCopy.title == null && sentCopy.body == null;
+  if (!lacksCopy && !isReviewedCopy(sentCopy)) return null;
   return parseChangeReminderTap(
     Object.fromEntries(reminderFields.map((field) => [field, data[field]])),
   );

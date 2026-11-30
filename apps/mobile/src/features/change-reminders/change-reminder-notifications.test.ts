@@ -252,6 +252,112 @@ describe('Change Reminder notification runtime', () => {
     expect(android.taps).toEqual([]);
   });
 
+  describe('when the data carries the copy', () => {
+    const dataCopy = {
+      body: 'Your Home Time Zone changes soon.',
+      title: 'Change Reminder',
+    };
+    const tap = {
+      changeDirection: 'forward',
+      changeEventAt: '2026-10-03T16:00:00.000Z',
+      homeTimeZone: 'Australia/Sydney',
+      reminderTiming: 'one-week',
+    };
+    // Expo puts the data's title, but not its body, into the content of an
+    // Android tray tap.
+    const trayWithCopy = (copy: object = dataCopy) =>
+      response({
+        ...trayContent,
+        data: { ...(trayContent.data as object), ...copy },
+        title: 'Change Reminder',
+      });
+
+    it.each([
+      ['the body', dataCopy],
+      ['the warned body', { ...dataCopy, body: warnedBody }],
+    ])('shows and opens a reminder that repeats %s', async (_name, copy) => {
+      const sent = {
+        ...content,
+        body: copy.body,
+        data: { ...payload, ...copy },
+      };
+      const test = harness({ coldResponse: response(sent) });
+      const stop = await test.runtime.start();
+
+      expect(test.taps).toEqual([tap]);
+      await expect(
+        test
+          .notificationHandler()
+          ?.handleNotification({ request: { content: sent } }),
+      ).resolves.toMatchObject({ shouldShowBanner: true });
+      stop();
+    });
+
+    it('opens a tap whose only copy is in its data', async () => {
+      const test = harness({
+        coldResponse: response({
+          body: null,
+          data: { ...payload, ...dataCopy },
+          title: null,
+        }),
+      });
+      await test.runtime.start();
+      expect(test.taps).toEqual([tap]);
+    });
+
+    it.each([dataCopy, { ...dataCopy, body: warnedBody }])(
+      'opens an Android tray tap with a title but no body of its own: $body',
+      async (copy) => {
+        const test = harness({
+          coldResponse: trayWithCopy(copy),
+          trayTapsLackCopy: true,
+        });
+        await test.runtime.start();
+        expect(test.taps).toEqual([tap]);
+      },
+    );
+
+    it('ignores unreviewed copy and other extra data', async () => {
+      const ios = harness();
+      await ios.runtime.start();
+      const data = { ...payload, ...dataCopy };
+      ios.emitResponse(
+        response({ body: null, data: { ...data, body: 'Unreviewed' } }),
+      );
+      ios.emitResponse(
+        response({ data: { ...data, title: 'Unreviewed' }, title: null }),
+      );
+      ios.emitResponse(response({ body: 'Unreviewed', data }));
+      ios.emitResponse(response({ data, title: 'Unreviewed' }));
+      ios.emitResponse(response({ data: { ...data, extra: 'nope' } }));
+      // Firebase's own keys are only expected on Android.
+      ios.emitResponse(trayWithCopy());
+      expect(ios.taps).toEqual([]);
+
+      const android = harness({ trayTapsLackCopy: true });
+      await android.runtime.start();
+      android.emitResponse(trayWithCopy({ ...dataCopy, body: 'Unreviewed' }));
+      android.emitResponse(
+        response({
+          ...trayContent,
+          data: { ...(trayContent.data as object), ...dataCopy, title: 'No' },
+        }),
+      );
+      // Only the body, or only the title, in the data.
+      for (const copy of [{ body: dataCopy.body }, { title: dataCopy.title }]) {
+        android.emitResponse(
+          response({
+            ...trayContent,
+            data: { ...(trayContent.data as object), ...copy },
+          }),
+        );
+      }
+      // A tap with a body of its own did not come from the tray.
+      android.emitResponse(response({ data: trayContent.data as object }));
+      expect(android.taps).toEqual([]);
+    });
+  });
+
   it('keeps a warm response when an older cold response resolves later', async () => {
     let resolveCold!: (value: ReturnType<typeof response> | null) => void;
     const test = harness();
