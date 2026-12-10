@@ -451,10 +451,11 @@ Seshat can run, for each mutant, only the test files that execute the mutated
 source file. This test-file selection is on by default but does not apply yet,
 so each mutant still runs the full test command. Seshat 0.20.1 needs a record of
 the tests that ran, and drops it past 16 KiB. For Node the limit applies to the
-whole run, which packages and notifications both pass. For Jest it applies to
-each test file's record, its test names and the list of assessed sources. At
-least two mobile test files pass it, and one is enough to turn selection off.
-When the test command runs one small test file, selection works for both.
+whole run, which packages and notifications both exceed. For Jest it applies to
+each test file's record: its test names and the list of assessed sources. At
+least two mobile test files exceed it, and one is enough to turn selection off.
+When the test command runs one small test file, selection works for Node and
+Jest.
 
 When selection applies, test files must not rely on each other, because a file
 that is left out could change a verdict; `"testSelection": false` restores full
