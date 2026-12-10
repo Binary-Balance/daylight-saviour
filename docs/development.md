@@ -448,15 +448,18 @@ shape:
   compares its result with `null`.
 
 Seshat can run, for each mutant, only the test files that execute the mutated
-source file. This test-file selection is on by default but does not apply yet:
-Seshat 0.20.1 drops the list of tests it needs once that list passes 16 KiB,
-which every area's suite does, so each mutant still runs the full test command.
+source file. This test-file selection is on by default but does not apply yet,
+so each mutant still runs the full test command. Seshat 0.20.1 needs a list of
+the tests that ran, and drops it past 16 KiB: for Node when the whole run's list
+passes that, which packages and notifications both do, and for Jest when one
+test file's list does, which `change-reminder-production-adapters.test.ts` and
+`time-zone-data-manager.test.ts` do.
 With one small test file, selection works for both Jest and Node. When it
 applies, test files must not rely on each other, because a file that is left out
 could change a verdict; `"testSelection": false` restores full runs. For
 packages and notifications it also needs `scripts/seshat-collect-node.mjs` to
 keep following Seshat's
-[Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/main/benchmarks/proofs/collect-node.mjs),
+[Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/v0.20.1/benchmarks/proofs/collect-node.mjs),
 including `SESHAT_NODE_ISTANBUL=1` on its test process.
 
 Seshat stops each mutant job at a time limit: five times the area's slowest
