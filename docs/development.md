@@ -447,6 +447,17 @@ shape:
   unresolved and the score is withheld. The token refresh loop therefore only
   compares its result with `null`.
 
+Seshat runs, for each mutant, only the test files that execute the mutated
+source file, except for code that runs when its module loads. This test-file
+selection is on by default, so test files must not rely on each other: a file
+that is left out could change a verdict. `"testSelection": false` restores full
+runs. A report shows whether selection is available in
+`result.setups[].selection`, with the reason when it is not. For
+packages and notifications, selection needs `scripts/seshat-collect-node.mjs`
+to keep following Seshat's
+[Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/v0.20.2/benchmarks/proofs/collect-node.mjs),
+including `SESHAT_NODE_ISTANBUL=1` on its test process.
+
 Seshat stops each mutant job at a time limit: five times the area's slowest
 baseline test run, at least 30 seconds and at most the setup's `timeoutMs`. That
 is 30 seconds for packages, and for mobile about 128 seconds in November 2026

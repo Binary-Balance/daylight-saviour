@@ -37,8 +37,17 @@ const hook = join(directory, 'hook.mjs');
 writeFileSync(
   hook,
   `import {registerHooks} from 'node:module';import {writeFileSync} from 'node:fs';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 const prepared=${JSON.stringify(prepared)};
-registerHooks({load(url,context,next){return Object.hasOwn(prepared,url)?{format:'module-typescript',shortCircuit:true,source:prepared[url]}:next(url,context);}});
+registerHooks({load(url,context,next){
+  let canonical;
+  try{canonical=pathToFileURL(fileURLToPath(url)).href;}catch{return next(url,context);}
+  if(!Object.hasOwn(prepared,canonical))return next(url,context);
+  // Instrument a query or fragment import too, so the source cannot look
+  // unexecuted, but Seshat has not verified selection for such imports.
+  if(canonical!==url)process.env.SESHAT_NODE_ISTANBUL='0';
+  return {format:'module-typescript',shortCircuit:true,source:prepared[canonical]};
+}});
 process.on('exit',()=>{if(globalThis.__coverage__)writeFileSync(${JSON.stringify(counters)}+'/'+process.pid+'.json',JSON.stringify(globalThis.__coverage__));});`,
 );
 
@@ -52,7 +61,9 @@ const run = spawnSync(
     `--test-reporter=${process.env.SESHAT_NODE_REPORTER}`,
     ...process.argv.slice(2),
   ],
-  { stdio: 'inherit' },
+  // Tells Seshat the counters follow its Istanbul recipe, which lets mutant
+  // jobs run only the test files that cover the mutated source.
+  { stdio: 'inherit', env: { ...process.env, SESHAT_NODE_ISTANBUL: '1' } },
 );
 assert.ifError(run.error);
 if (run.status !== 0) process.exit(run.status ?? 2);
