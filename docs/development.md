@@ -448,10 +448,11 @@ shape:
   compares its result with `null`.
 
 Seshat runs, for each mutant, only the test files that execute the mutated
-source file. This test-file selection is on by default, so test files must not
-rely on each other: a file that is left out could change a verdict.
-`"testSelection": false` restores full runs. A report shows whether selection
-applied in `result.setups[].selection`, with the reason when it did not. For
+source file, except for code that runs when its module loads. This test-file
+selection is on by default, so test files must not rely on each other: a file
+that is left out could change a verdict. `"testSelection": false` restores full
+runs. A report shows whether selection is available in
+`result.setups[].selection`, with the reason when it is not. For
 packages and notifications, selection needs `scripts/seshat-collect-node.mjs`
 to keep following Seshat's
 [Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/v0.20.2/benchmarks/proofs/collect-node.mjs),
