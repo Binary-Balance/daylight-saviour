@@ -447,21 +447,14 @@ shape:
   unresolved and the score is withheld. The token refresh loop therefore only
   compares its result with `null`.
 
-Seshat can run, for each mutant, only the test files that execute the mutated
-source file. This test-file selection is on by default but does not apply yet,
-so each mutant still runs the full test command. Seshat 0.20.1 needs a record of
-the tests that ran, and drops it past 16 KiB. For Node the limit applies to the
-whole run, which packages and notifications both exceed. For Jest it applies to
-each test file's record: its test names and the list of assessed sources. At
-least two mobile test files exceed it, and one is enough to turn selection off.
-When the test command runs one small test file, selection works for Node and
-Jest.
-
-When selection applies, test files must not rely on each other, because a file
-that is left out could change a verdict; `"testSelection": false` restores full
-runs. For packages and notifications it also needs
-`scripts/seshat-collect-node.mjs` to keep following Seshat's
-[Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/v0.20.1/benchmarks/proofs/collect-node.mjs),
+Seshat runs, for each mutant, only the test files that execute the mutated
+source file. This test-file selection is on by default, so test files must not
+rely on each other: a file that is left out could change a verdict.
+`"testSelection": false` restores full runs. A report shows whether selection
+applied in `result.setups[].selection`, with the reason when it did not. For
+packages and notifications, selection needs `scripts/seshat-collect-node.mjs`
+to keep following Seshat's
+[Istanbul collector recipe](https://github.com/Binary-Balance/seshat/blob/v0.20.2/benchmarks/proofs/collect-node.mjs),
 including `SESHAT_NODE_ISTANBUL=1` on its test process.
 
 Seshat stops each mutant job at a time limit: five times the area's slowest
