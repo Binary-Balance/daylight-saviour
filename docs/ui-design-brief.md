@@ -105,7 +105,7 @@ Post-MVP candidates are a compact event explainer, private calendar export, widg
 
 ## Reminder Consent
 
-Use two stages. In-app sheet first explains both default timings, Home Time Zone behavior while travelling, best-effort delivery, minimal stored data, and lack of account. Only “Enable reminders” invokes OS permission. Result states never claim reminders are active until server registration succeeds. OS-blocked state links to system settings; registration failure offers retry. Disabling final timing confirms remote-data deletion; re-enabling creates fresh registration.
+Use two stages. In-app sheet first names both default timings in one sentence. Only “Enable reminders” invokes OS permission. Result states never claim reminders are active until server registration succeeds. OS-blocked state links to system settings; registration failure offers retry. Disabling final timing confirms remote-data deletion; re-enabling creates fresh registration.
 
 ## Accessibility
 

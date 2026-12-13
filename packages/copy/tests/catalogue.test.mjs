@@ -111,7 +111,7 @@ describe('Australian-English copy catalogue', () => {
     );
     assert.equal(
       reminders.explainer.body,
-      'One week and one day before your clocks change, following your Home Time Zone as you travel. Best effort, no account, and we store only what’s needed to send them and prevent abuse.',
+      'Enable reminders below for reminders one week before and one day before clocks change.',
     );
     assert.equal(
       reminders.disabled.body,
@@ -395,6 +395,10 @@ describe('Australian-English copy catalogue', () => {
     assert.equal(
       settings.homeTimeZone('Sydney, Canberra & most of NSW'),
       'Home Time Zone: Sydney, Canberra & most of NSW',
+    );
+    assert.equal(
+      settings.appVersion('0.0.35', '42'),
+      'App version: 0.0.35 (42)',
     );
   });
 

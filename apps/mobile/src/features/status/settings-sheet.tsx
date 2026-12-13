@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { nativeApplicationVersion, nativeBuildVersion } from 'expo-application';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { australianEnglish as copy } from '@daylight-saviour/copy';
 
@@ -78,11 +79,6 @@ export default function SettingsSheet({
                 ]}
               >
                 <Text
-                  style={[styles.metadata, { color: palette.secondaryInk }]}
-                >
-                  {copy.settings.appDetailsHeading}
-                </Text>
-                <Text
                   accessibilityRole="header"
                   maxFontSizeMultiplier={displayTextMaxScale(
                     styles.heading.fontSize,
@@ -94,6 +90,14 @@ export default function SettingsSheet({
                 <Text style={[styles.body, { color: palette.ink }]}>
                   {copy.settings.homeTimeZone(facts.friendlyZoneLabel)}
                 </Text>
+                {nativeApplicationVersion && nativeBuildVersion ? (
+                  <Text style={[styles.body, { color: palette.ink }]}>
+                    {copy.settings.appVersion(
+                      nativeApplicationVersion,
+                      nativeBuildVersion,
+                    )}
+                  </Text>
+                ) : null}
                 {dataFreshness}
                 <Pressable
                   accessibilityRole="button"
@@ -140,11 +144,6 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontWeight: '700',
     lineHeight: 37,
-  },
-  metadata: {
-    fontSize: 12,
-    fontWeight: '800',
-    lineHeight: 18,
   },
   modalBackdrop: {
     backgroundColor: 'rgba(8, 20, 38, 0.72)',

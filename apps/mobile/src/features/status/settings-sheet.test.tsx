@@ -5,6 +5,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { daylightSaviourPalettes } from '../../theme';
 import SettingsSheet from './settings-sheet';
 
+jest.mock('expo-application', () => ({
+  nativeApplicationVersion: '0.0.35',
+  nativeBuildVersion: '42',
+}));
+
 const facts = {
   friendlyZoneLabel: 'Sydney, Canberra & most of NSW',
 } as const;
@@ -38,9 +43,18 @@ describe('SettingsSheet', () => {
       expect(
         screen.UNSAFE_getByType(ScrollView).props.contentContainerStyle,
       ).toMatchObject({ flexGrow: 1 });
-      expect(screen.getByText(/Home Time Zone: Sydney/)).toBeTruthy();
-      expect(screen.getByText('Freshness details')).toBeTruthy();
-      expect(screen.queryByText(/not available|version|arrive/i)).toBeNull();
+      expect(
+        screen
+          .UNSAFE_getByType(ScrollView)
+          .findAllByType(Text)
+          .map((text) => text.props.children),
+      ).toEqual([
+        'Settings',
+        'Home Time Zone: Sydney, Canberra & most of NSW',
+        'App version: 0.0.35 (42)',
+        'Freshness details',
+        'Close settings',
+      ]);
       // The modal needs its own provider, or iOS applies no insets in it.
       expect(
         screen
@@ -61,4 +75,27 @@ describe('SettingsSheet', () => {
       expect(screen.queryByRole('header', { name: 'Settings' })).toBeNull();
     },
   );
+
+  it('omits the app version where there is no native app, as on web', () => {
+    const application = jest.requireMock<{
+      nativeApplicationVersion: string | null;
+    }>('expo-application');
+    application.nativeApplicationVersion = null;
+    try {
+      render(
+        <SettingsSheet
+          dataFreshness={<Text>Freshness details</Text>}
+          facts={facts}
+          palette={daylightSaviourPalettes.light}
+          reducedMotion={null}
+        />,
+      );
+      fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+
+      expect(screen.getByText(/Home Time Zone: Sydney/)).toBeTruthy();
+      expect(screen.queryByText(/App version/)).toBeNull();
+    } finally {
+      application.nativeApplicationVersion = '0.0.35';
+    }
+  });
 });

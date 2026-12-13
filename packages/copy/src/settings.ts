@@ -3,7 +3,8 @@ export const settings = Object.freeze({
     openHint: 'Opens compact app and data details',
     openLabel: 'Settings',
   }),
-  appDetailsHeading: 'App details',
+  appVersion: (version: string, build: string) =>
+    `App version: ${version} (${build})`,
   closeButton: 'Close settings',
   heading: 'Settings',
   homeTimeZone: (friendlyZoneLabel: string) =>
