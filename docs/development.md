@@ -67,21 +67,33 @@ requires. Remove this exception when Router adopts a compatible patched parser.
 `expo-router` 58.0.28 no longer depends on `query-string`, so an Expo 58 upgrade
 would do this.
 
-One more advisory has no compatible patched release. It affects only build, test
-and lint tooling, and none of these packages appears in the exported web or
-Android bundle:
+Three more advisories have no compatible patched release. They affect only
+build, test and lint tooling, and none of these packages appears in the
+exported web or Android bundle:
 
-- `minimatch` 10.2.6 ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)),
-  in copies nested under `@expo/fingerprint` and
-  `@typescript-eslint/typescript-estree`: a crafted pattern can grow until
-  matching exhausts the CPU. Neither dependent sets the optimisation level the
-  flaw needs. Version 11.0.1 and later are patched, but these tools require
-  earlier majors.
-  They match only patterns from repository configuration and installed
-  packages. The root 3.1.5 copy, used by ESLint and Jest, is outside this
-  advisory.
+- `minimatch` 10.2.6, nested under `@expo/fingerprint`, which every release
+  requires as `^10.2.6`. Versions 11.0.8 and later fix both advisories.
+  - [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249):
+    a crafted pattern can grow until matching exhausts the CPU.
+    `@expo/fingerprint` doesn't set the optimisation level the flaw needs.
+  - [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4):
+    `minimatch.escape()` output can match more or less than its input.
+    `@expo/fingerprint` never calls `escape()`.
 
-Remove the exception when its dependents accept a patched release.
+  It matches only ignore patterns from repository configuration and installed
+  packages. The root 3.1.5 copy, used by ESLint and Jest, is outside both
+  advisories.
+
+- `glob` 7.2.3, nested under Jest 29's `@jest/reporters`, `jest-config`,
+  `jest-runtime` and `test-exclude`
+  ([GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)):
+  an absolute `ignore` pattern is skipped when the `root` or `cwd` path
+  contains braces. Only `test-exclude` passes `ignore`, with coverage
+  exclusions from repository configuration and the repository as `cwd`; the
+  worst case is a wrong coverage file list. Version 14.0.6 is patched, but
+  these packages require glob 7.
+
+Remove each exception when its dependents accept a patched release.
 
 Portable signed-pack verification pins `@noble/ed25519` 3.1.0 and
 `@noble/hashes` 2.2.0 in `@daylight-saviour/contracts`. Both are MIT,

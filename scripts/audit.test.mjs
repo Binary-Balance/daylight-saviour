@@ -17,7 +17,7 @@ const advisory = (name, url, severity) => ({
 });
 
 const audit = () => ({
-  metadata: { vulnerabilities: { high: 3, moderate: 2 } },
+  metadata: { vulnerabilities: { high: 3, moderate: 4 } },
   vulnerabilities: {
     '@expo/fingerprint': {
       severity: 'moderate',
@@ -58,9 +58,32 @@ const audit = () => ({
           'https://github.com/advisories/GHSA-g3hv-75wg-m249',
           'moderate',
         ),
+        advisory(
+          'minimatch',
+          'https://github.com/advisories/GHSA-c859-jr93-m5j4',
+          'moderate',
+        ),
       ],
       effects: ['@expo/fingerprint'],
-      nodes: nodesOf('minimatch').reverse(),
+      nodes: nodesOf('minimatch'),
+    },
+    glob: {
+      severity: 'moderate',
+      via: [
+        advisory(
+          'glob',
+          'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
+          'moderate',
+        ),
+      ],
+      effects: ['test-exclude'],
+      nodes: nodesOf('glob').reverse(),
+    },
+    'test-exclude': {
+      severity: 'moderate',
+      via: ['glob'],
+      effects: [],
+      nodes: ['node_modules/test-exclude'],
     },
   },
 });
@@ -215,19 +238,19 @@ test('rejects a second installed copy of an excepted package', () => {
 
 test('rejects a new installed copy of a package with several', () => {
   const report = audit();
-  report.vulnerabilities.minimatch.nodes.push('node_modules/other/minimatch');
+  report.vulnerabilities.glob.nodes.push('node_modules/other/glob');
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
 test('rejects a removed installed copy of a package with several', () => {
   const report = audit();
-  report.vulnerabilities.minimatch.nodes.pop();
+  report.vulnerabilities.glob.nodes.pop();
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
 test('rejects a replaced installed copy of a package with several', () => {
   const report = audit();
-  report.vulnerabilities.minimatch.nodes[0] = 'node_modules/other/minimatch';
+  report.vulnerabilities.glob.nodes[0] = 'node_modules/other/glob';
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
