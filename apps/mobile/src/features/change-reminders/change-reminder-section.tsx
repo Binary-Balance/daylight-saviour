@@ -59,14 +59,13 @@ const startAnnouncements: Partial<Record<Kind, string>> = {
 // rechecking a blocked permission on return to the app. `useFocusAfterAction`
 // reads the outcome of an action. Live regions do not suit this: iOS ignores
 // them, and on Android the enabled text would be read on every launch and
-// return to the app, because the card restores itself. Returns the ref for the
-// card's message.
+// return to the app, because the card restores itself.
 function useProgressAnnouncements(
   kind: Kind,
   outcome: string | undefined,
   failure: boolean,
+  message: RefObject<Text | null>,
 ) {
-  const message = useRef<Text>(null);
   const previousKind = useRef(kind);
   const recheckingBlock = useRef(false);
   useEffect(() => {
@@ -102,8 +101,7 @@ function useProgressAnnouncements(
         return () => clearTimeout(timer);
       }
     }
-  }, [kind, outcome, failure]);
-  return message;
+  }, [kind, outcome, failure, message]);
 }
 
 // An action in the card unmounts the control the screen reader was on. TalkBack
@@ -527,10 +525,15 @@ export default function ChangeReminderSection({
     actedRef.current = true;
     dispatch(event);
   };
-  const message = useProgressAnnouncements(
+  // Owned here rather than returned by `useProgressAnnouncements`, so a
+  // mutation test that empties that hook still leaves `useFocusAfterAction` a
+  // ref. Otherwise its timer threw outside any failing test (PUB-330).
+  const message = useRef<Text>(null);
+  useProgressAnnouncements(
     snapshot.kind,
     card.tone === 'busy' ? undefined : card.content.body,
     card.tone === 'error',
+    message,
   );
   const heading = useFocusAfterAction(
     snapshot.kind,
