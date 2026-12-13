@@ -71,7 +71,7 @@ export const changeReminders = Object.freeze({
     heading: 'Change Reminders enabled',
   }),
   explainer: Object.freeze({
-    body: 'One week and one day before your clocks change, following your Home Time Zone as you travel. Best effort, no account, and we store only what’s needed to send them and prevent abuse.',
+    body: 'Enable reminders below for reminders one week before and one day before clocks change.',
     confirm: 'Enable reminders',
     heading: 'Warn me before time misbehaves',
   }),
