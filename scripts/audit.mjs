@@ -8,6 +8,26 @@ import { spawnSync } from 'node:child_process';
 // more than one, so a new direct dependent or copy fails the audit, as does a
 // change in severity.
 // Remove an exception once its dependents accept a patched release.
+// Both minimatch advisories affect the same copy, so share its lists.
+const minimatchNodes = [
+  'node_modules/@expo/fingerprint/node_modules/minimatch',
+];
+const minimatchDependents = [
+  'node_modules/@eslint/config-array',
+  'node_modules/@eslint/eslintrc',
+  'node_modules/@expo/fingerprint',
+  'node_modules/@jest/reporters/node_modules/glob',
+  'node_modules/@typescript-eslint/typescript-estree',
+  'node_modules/eslint',
+  'node_modules/eslint-plugin-import',
+  'node_modules/eslint-plugin-react',
+  'node_modules/glob',
+  'node_modules/jest-config/node_modules/glob',
+  'node_modules/jest-runtime/node_modules/glob',
+  'node_modules/test-exclude',
+  'node_modules/test-exclude/node_modules/glob',
+];
+
 export const exceptions = [
   {
     name: 'decode-uri-component',
@@ -25,24 +45,35 @@ export const exceptions = [
     name: 'minimatch',
     url: 'https://github.com/advisories/GHSA-g3hv-75wg-m249',
     severity: 'moderate',
+    nodes: minimatchNodes,
+    dependents: minimatchDependents,
+  },
+  {
+    name: 'minimatch',
+    url: 'https://github.com/advisories/GHSA-c859-jr93-m5j4',
+    severity: 'moderate',
+    nodes: minimatchNodes,
+    dependents: minimatchDependents,
+  },
+  {
+    name: 'glob',
+    url: 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
+    severity: 'moderate',
     nodes: [
-      'node_modules/@expo/fingerprint/node_modules/minimatch',
-      'node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch',
-    ],
-    dependents: [
-      'node_modules/@eslint/config-array',
-      'node_modules/@eslint/eslintrc',
-      'node_modules/@expo/fingerprint',
       'node_modules/@jest/reporters/node_modules/glob',
-      'node_modules/@typescript-eslint/typescript-estree',
-      'node_modules/eslint',
-      'node_modules/eslint-plugin-import',
-      'node_modules/eslint-plugin-react',
-      'node_modules/glob',
       'node_modules/jest-config/node_modules/glob',
       'node_modules/jest-runtime/node_modules/glob',
-      'node_modules/test-exclude',
       'node_modules/test-exclude/node_modules/glob',
+    ],
+    dependents: [
+      'node_modules/@expo/cli',
+      'node_modules/@expo/config',
+      'node_modules/@expo/config-plugins',
+      'node_modules/@expo/metro-config',
+      'node_modules/@jest/reporters',
+      'node_modules/jest-config',
+      'node_modules/jest-runtime',
+      'node_modules/test-exclude',
     ],
   },
 ];
