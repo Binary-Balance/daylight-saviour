@@ -396,6 +396,10 @@ describe('Australian-English copy catalogue', () => {
       settings.homeTimeZone('Sydney, Canberra & most of NSW'),
       'Home Time Zone: Sydney, Canberra & most of NSW',
     );
+    assert.equal(
+      settings.appVersion('0.0.35', '42'),
+      'App version: 0.0.35 (42)',
+    );
   });
 
   it('contains 152 unique reviewed secondary variants at required counts', () => {
