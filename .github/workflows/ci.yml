@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -88,6 +90,24 @@ jobs:
           "build-tools;36.0.0"
           "ndk;27.1.12297006"
           "cmake;3.22.1"
+
+      # The fixture tag exists only in this disposable, read-only checkout.
+      # Generate release projects before replacing Android with the debug build.
+      - name: Check unsigned store configuration
+        env:
+          DAYLIGHT_SAVIOUR_RELEASE_TAG: v1.2.3
+          DAYLIGHT_SAVIOUR_RELEASE_COMMIT: ${{ github.sha }}
+          DAYLIGHT_SAVIOUR_BUILD_NUMBER: '42'
+          DAYLIGHT_SAVIOUR_LAST_BUILD_NUMBER: '41'
+          EXPO_PUBLIC_REMINDER_REGISTRATION_URL: https://reminders.example.test/registrations
+          EXPO_PUBLIC_TIME_ZONE_DATA_MANIFEST_URL: https://data.example.test/manifest.json
+          EXPO_PUBLIC_TIME_ZONE_DATA_TRUSTED_KEYS_JSON: '{"fixture":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}'
+        run: |
+          git tag "$DAYLIGHT_SAVIOUR_RELEASE_TAG" HEAD
+          cp apps/mobile/build/__fixtures__/configured.google-services.json "$RUNNER_TEMP/google-services.json"
+          DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE="$RUNNER_TEMP/google-services.json" npm run release:generate -- android
+          npm run release:generate -- ios
+          node --test scripts/generated-release.test.mjs
 
       - name: Generate Android project
         run: npm run native:generate:android

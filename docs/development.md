@@ -188,8 +188,8 @@ NODE_ENV=development apps/mobile/android/gradlew \
   -PreactNativeArchitectures=arm64-v8a
 ```
 
-Any future or approved release command must also supply the
-`-PreactNativeArchitectures=arm64-v8a` property.
+The [store build](#store-builds) also supplies
+`-PreactNativeArchitectures=arm64-v8a`.
 
 Do not omit the architecture property. Build another architecture only when the
 current work has an explicit, documented need for it, such as an `x86_64`
@@ -202,6 +202,87 @@ web export only. Preserve caches unless validating reproducibility or responding
 to native changes. `npm ci`, clean Expo prebuild, `gradlew clean`, native
 dependency changes, and changes to Expo, React Native, Gradle, Android Gradle
 Plugin, NDK, or CMake invalidate expensive build outputs.
+
+## Store builds
+
+Under [ADR 0011](adr/0011-promote-tested-store-builds.md), build once per
+platform and promote the tested artifacts. A fix needs a new patch tag.
+The protected workflow supplies the following inputs in a fresh checkout
+with a clean Metro cache. Use the supported toolchain and run `npm ci` at
+the repository root before setting production variables.
+
+- Fetch the immutable `DAYLIGHT_SAVIOUR_RELEASE_TAG` (`vMAJOR.MINOR.PATCH`).
+  Pin `DAYLIGHT_SAVIOUR_RELEASE_COMMIT` independently to the approved full
+  commit SHA. The tag, HEAD and SHA must agree and the checkout must be clean.
+  The version without `v` becomes Android `versionName` and iOS
+  `CFBundleShortVersionString`.
+- Serialise reservations in the protected workflow. Check the store and
+  existing reservations for the platform. Pass the previous maximum as
+  `DAYLIGHT_SAVIOUR_LAST_BUILD_NUMBER` (zero for the first build) and reserve
+  a higher `DAYLIGHT_SAVIOUR_BUILD_NUMBER`. The command checks this comparison
+  locally. Use integers 1–9999 for both Android `versionCode` and the single
+  component of [Apple's CFBundleVersion](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html).
+- Inject all three [public environment](#public-environment) values. Use
+  credential-free HTTPS URLs without query strings or fragments and a map of
+  key IDs to base64 Ed25519 public keys. Leave test and screenshot modes off.
+  Release commands disable Expo dotenv loading.
+
+The tagged [app configuration](../apps/mobile/app.json) fixes both identifiers
+to `au.com.binarybalance.daylightsaviour` and selects the Android adaptive,
+monochrome and notification icons and the iOS icon from
+[`apps/mobile/assets`](../apps/mobile/assets). Each command regenerates its
+native project, replacing any previous output for that platform.
+
+### Android
+
+Set `DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE` to the absolute path of
+the matching Firebase client file outside the checkout. Run
+`npm run release:android`. Only prebuild receives the Firebase path.
+The store manifest declares notification permission and removes unused
+overlay, shared storage and biometric permissions. Gradle produces an
+unsigned arm64 bundle at
+`apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`.
+Sign a copy with the upload key in a separate protected step. Keep signing
+credentials out of Expo, Metro and Gradle.
+
+### iOS
+
+On macOS, install the distribution identity and push-enabled profile
+temporarily. Set `DAYLIGHT_SAVIOUR_IOS_XCCONFIG` to an absolute path outside
+the checkout containing Xcode team and signing settings. Keep passwords and
+keys out of that file. Run `npm run release:ios` to install pods and archive
+with production push entitlements. Export the IPA from
+`apps/mobile/ios/DaylightSaviour.xcarchive` in the protected workflow.
+
+### Record the final artifact
+
+Verify the signature, identifier, version and build number in the protected
+workflow. In the same checkout with the original version inputs, run the
+matching command before upload.
+
+```sh
+npm run release:record -- android /absolute/path/signed.aab
+npm run release:record -- ios /absolute/path/exported.ipa
+```
+
+The command checks the saved build inputs and compares the packaged JavaScript
+with the build. It writes `provenance.json` beside `release-inputs.json` under
+`apps/mobile/<platform>/`. Retain the record, signed artifact and debugging
+files privately before disposing of the runner. The record includes the tag,
+commit, asset tree ID, identifier, versions and SHA-256 hashes of the root
+lockfile, artifact and source map.
+
+- Android paths under `app/build/` are
+  `generated/sourcemaps/react/release/index.android.bundle.map` and, when
+  minification is enabled, `outputs/mapping/release/mapping.txt`. The record
+  lists embedded native symbols and hashes the mapping when present.
+- iOS produces `main.jsbundle.map` and the archive's `dSYMs/`. The record
+  hashes each DWARF file.
+
+Public CI uses synthetic inputs with `npm run release:generate -- android`
+and `npm run release:generate -- ios`, then inspects both projects with
+`node --test scripts/generated-release.test.mjs`. It needs no store access,
+signing identity or real client configuration.
 
 ## App screenshots
 
