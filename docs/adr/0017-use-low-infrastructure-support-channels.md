@@ -4,14 +4,24 @@ status: accepted
 
 # Use low-infrastructure support channels
 
-Daylight Saviour will use static help pages, public GitHub issue templates, private support email, and GitHub private vulnerability reporting instead of building an in-app support service.
+Daylight Saviour uses static GitHub Pages for help and privacy information.
+Ordinary support goes through public GitHub Issues. Security reports use
+GitHub private vulnerability reporting. There is no support backend.
 
 ## Consequences
 
-- Public issue templates warn users not to submit personal information, credentials, or full push tokens.
-- Personal, billing-store, or account-specific correspondence goes to a published support address rather than the public tracker.
-- `SECURITY.md` defines supported versions and directs suspected vulnerabilities to private reporting rather than public issues.
-- App settings expose links to help, privacy, source, issue reporting, private support, and security guidance.
-- The ordinary copyable support diagnostic includes only app version, platform and OS version, Home Time Zone, pack and schema versions, freshness state, notification permission state, and reminder configuration.
-- Ordinary support diagnostic output excludes installation identifiers and credentials, push tokens, precise hardware identifiers, logs, and environment details.
-- Support pages, issue templates, and diagnostic redaction receive release tests like other user-facing behavior.
+- Public issue forms warn people to exclude personal information, identifiers,
+  credentials, push tokens and logs.
+- A store may require developer contact details. Use the developer contact in
+  the listing for enquiries about personal data. Keep email addresses off the site
+  and email links out of the app.
+- [The security policy](../../SECURITY.md) states which versions are supported
+  and how to report a suspected vulnerability privately.
+- Settings links to help, privacy, source, issue reporting, security guidance
+  and acknowledgements. It shows the installed app version.
+- The user can copy a diagnostic summary of the app version, platform and OS
+  version, Home Time Zone, pack and schema versions, freshness, notification
+  permission and reminder configuration. The app never posts it automatically.
+- Exclude installation identifiers, credentials, push tokens, precise hardware
+  details, the local copy seed, logs and environment data from that summary.
+- Check pages, links, issue forms and diagnostic redaction before release.

@@ -1,0 +1,28 @@
+name: Report a bug
+description: Something in the app or on the website isn’t working.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Leave out personal information, identifiers,
+        push tokens, credentials and logs. Check screenshots for private details.
+        [Report vulnerabilities privately](https://github.com/Binary-Balance/daylight-saviour/security/advisories/new).
+        For private data enquiries, use the developer contact in the store listing.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce the problem?
+      description: For a clock change, include an example region and date. You can choose a region other than your own.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Optional diagnostic summary
+      description: Copy it from Settings, then remove anything you want to keep private, including your Home Time Zone if you prefer.

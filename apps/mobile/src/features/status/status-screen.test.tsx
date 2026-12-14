@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
+import { setStringAsync } from 'expo-clipboard';
 import * as ReactNative from 'react-native';
 import { activateAustralianTimeZoneDataPack } from '@daylight-saviour/domain';
 import { bundledAustralianDataPack } from '@daylight-saviour/time-zone-data';
@@ -9,6 +10,11 @@ import { daylightSaviourPalettes } from '../../theme';
 import { productionChangeReminderAdapters } from '../change-reminders/change-reminder-production-adapters';
 import type { ChangeReminderRestoreResult } from '../change-reminders/change-reminder-adapters';
 import RawStatusScreen from './status-screen';
+
+jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn() }));
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: async () => ({ status: 'granted' }),
+}));
 
 jest.mock('../change-reminders/change-reminder-production-adapters', () => ({
   productionChangeReminderAdapters: {
@@ -130,6 +136,35 @@ describe('StatusScreen facade', () => {
       .mocked(ReactNative.AccessibilityInfo.isReduceMotionEnabled)
       .mockImplementation(() => Promise.resolve(false));
     mockReduceMotionListener(() => ({ remove: jest.fn() }));
+  });
+
+  it('copies only confirmed reminder timings and report facts from the live session', async () => {
+    const restored = restoredReminderRegistration('Australia/Sydney');
+    restored.registration.oneDayEnabled = false;
+    mockReminderRestore.mockResolvedValueOnce(restored);
+    jest.mocked(setStringAsync).mockResolvedValue(true);
+    render(
+      <StatusScreen now={new Date('2026-04-04T15:59:59.000Z')} reducedMotion />,
+    );
+    await screen.findByRole('switch', { name: 'One-week Change Reminder' });
+    fireEvent.press(screen.getByRole('button', { name: 'Settings' }));
+    fireEvent.press(
+      screen.getByRole('button', { name: 'Copy diagnostic summary' }),
+    );
+    expect(await screen.findByText('Diagnostic summary copied.')).toBeTruthy();
+    const summary = jest.mocked(setStringAsync).mock.calls[0]![0];
+    expect(summary).toContain('Change Reminders: one week');
+    expect(summary).toContain(
+      'Time-Zone Data Pack: ' + bundledSnapshot.pack.packVersion,
+    );
+    expect(summary).toContain(
+      'Schema version: ' + bundledSnapshot.pack.schemaVersion,
+    );
+    expect(summary).toContain('Notification permission: granted');
+    expect(summary).not.toContain(restored.registration.credential);
+    expect(summary).not.toContain(restored.registration.installationId);
+    expect(summary).not.toContain(restored.registration.deviceToken);
+    expect(summary).not.toContain('test-installation');
   });
 
   it.each(['light', 'dark'] as const)(

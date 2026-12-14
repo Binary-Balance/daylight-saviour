@@ -203,6 +203,23 @@ to native changes. `npm ci`, clean Expo prebuild, `gradlew clean`, native
 dependency changes, and changes to Expo, React Native, Gradle, Android Gradle
 Plugin, NDK, or CMake invalidate expensive build outputs.
 
+## Public help and privacy pages
+
+Edit the HTML in [site](../site). Run `npm run site:check` from the repository
+root to build `dist/site`, check the internal links and compare the destinations
+with [Settings](../apps/mobile/src/features/status/support-links.json).
+The build uses Node only. Keep the project path and the `help/`, `privacy/`
+and `acknowledgements/` directories stable when replacing the temporary
+homepage redirect. The Expo web export is separate.
+
+With owner approval, set the repository’s **Pages** source to **GitHub Actions**
+and run [Publish public site](../.github/workflows/pages.yml) from reviewed
+`main`. This workflow publishes only the checked static files. A push or pull
+request cannot publish them. Check the three URLs directly on a phone and from
+Settings. Confirm the issue chooser and private vulnerability report links
+before store submission. To roll back, revert the change through review and
+publish the corrected `main` again.
+
 ## Store builds
 
 Under [ADR 0011](adr/0011-promote-tested-store-builds.md), build once per

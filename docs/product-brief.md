@@ -136,6 +136,6 @@ The public repository also publishes a minimal GitHub Pages site containing prod
 
 ## Support & Reporting
 
-MVP has no custom support backend. App and website link to public help content and structured GitHub issue templates for ordinary defects and feature requests. A private support email receives reports involving personal information or store-user account problems. Security reports use GitHub private vulnerability reporting and the process documented in `SECURITY.md`.
+MVP has no custom support backend. The app and website link to public help pages and GitHub Issues for ordinary bugs and suggestions. For private questions about their data, users can reach the developer through the store listing. Keep email addresses off the website and email links out of the app. Security reports use GitHub private vulnerability reporting and the process documented in `SECURITY.md`.
 
-Users can copy a small ordinary support diagnostic summary containing app version, platform and OS version, selected Home Time Zone, Time-Zone Data Pack and schema versions, freshness state, notification permission state, and reminder configuration. It excludes push tokens, installation identifiers and credentials, precise device details, and server-side secrets.
+Users can copy a small ordinary support diagnostic summary containing app version, platform and OS version, selected Home Time Zone, Time-Zone Data Pack and schema versions, freshness state, notification permission state, and reminder configuration. It excludes push tokens, installation identifiers and credentials, precise device details, the local copy seed, logs and environment data. The app never sends the summary automatically.
