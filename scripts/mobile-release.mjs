@@ -72,61 +72,93 @@ export function iosSigningSettings(path) {
   throw new Error('Supply an absolute path to external iOS signing settings');
 }
 
-function archiveIos({ version, buildNumber }) {
+function archiveIos({ version, buildNumber }, env) {
   const settings = iosSigningSettings(
     process.env.DAYLIGHT_SAVIOUR_IOS_XCCONFIG,
   );
-  run('pod', ['install'], { cwd: 'apps/mobile/ios' });
-  run('xcodebuild', [
-    '-workspace',
-    'apps/mobile/ios/DaylightSaviour.xcworkspace',
-    '-scheme',
-    'DaylightSaviour',
-    '-configuration',
-    'Release',
-    '-destination',
-    'generic/platform=iOS',
-    '-archivePath',
-    iosArchive,
-    '-xcconfig',
-    settings,
-    `MARKETING_VERSION=${version}`,
-    `CURRENT_PROJECT_VERSION=${buildNumber}`,
-    `SOURCEMAP_FILE=${resolve(iosMap)}`,
-    'archive',
-  ]);
+  run('pod', ['install'], { cwd: 'apps/mobile/ios', env });
+  run(
+    'xcodebuild',
+    [
+      '-workspace',
+      'apps/mobile/ios/DaylightSaviour.xcworkspace',
+      '-scheme',
+      'DaylightSaviour',
+      '-configuration',
+      'Release',
+      '-destination',
+      'generic/platform=iOS',
+      '-archivePath',
+      resolve(iosArchive),
+      '-xcconfig',
+      settings,
+      `MARKETING_VERSION=${version}`,
+      `CURRENT_PROJECT_VERSION=${buildNumber}`,
+      `SOURCEMAP_FILE=${resolve(iosMap)}`,
+      'archive',
+    ],
+    { env },
+  );
+}
+
+export function releaseEnvironments(platform, source) {
+  const native = {
+    ...source,
+    NODE_ENV: 'production',
+    EXPO_NO_DOTENV: '1',
+    DAYLIGHT_SAVIOUR_RELEASE_PLATFORM: platform,
+  };
+  delete native.EXPO_NO_CLIENT_ENV_VARS;
+  delete native.DAYLIGHT_SAVIOUR_IOS_XCCONFIG;
+  // Expo Constants serialises android.googleServicesFile into app.config
+  // during compilation. Only prebuild needs the path to copy the file.
+  delete native.DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE;
+  const prebuild = { ...native };
+  if (platform === 'android') {
+    const file = source.DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE;
+    if (!file?.trim()) {
+      throw new Error(
+        'Android releases require external Firebase client configuration',
+      );
+    }
+    prebuild.DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE = file;
+  }
+  return { prebuild, native };
 }
 
 function build(inputs, generateOnly) {
   const { platform } = inputs;
-  delete process.env.EXPO_NO_CLIENT_ENV_VARS;
-  Object.assign(process.env, {
-    NODE_ENV: 'production',
-    EXPO_NO_DOTENV: '1',
-    DAYLIGHT_SAVIOUR_RELEASE_PLATFORM: platform,
-  });
-  run('npm', [
-    'exec',
-    '--workspace=@daylight-saviour/mobile',
-    '--',
-    'expo',
-    'prebuild',
-    '--platform',
-    platform,
-    '--clean',
-    '--no-install',
-  ]);
+  const { prebuild, native } = releaseEnvironments(platform, process.env);
+  run(
+    'npm',
+    [
+      'exec',
+      '--workspace=@daylight-saviour/mobile',
+      '--',
+      'expo',
+      'prebuild',
+      '--platform',
+      platform,
+      '--clean',
+      '--no-install',
+    ],
+    { env: prebuild },
+  );
   if (generateOnly) return;
   if (platform === 'android') {
-    run('apps/mobile/android/gradlew', [
-      '-p',
-      'apps/mobile/android',
-      ':app:bundleRelease',
-      '--no-daemon',
-      '-PreactNativeArchitectures=arm64-v8a',
-    ]);
+    run(
+      'apps/mobile/android/gradlew',
+      [
+        '-p',
+        'apps/mobile/android',
+        ':app:bundleRelease',
+        '--no-daemon',
+        '-PreactNativeArchitectures=arm64-v8a',
+      ],
+      { env: native },
+    );
   } else {
-    archiveIos(inputs);
+    archiveIos(inputs, native);
   }
   writeFileSync(
     `apps/mobile/${platform}/release-inputs.json`,
@@ -144,6 +176,24 @@ export function releaseRecord(inputs, artifact) {
   );
   if (!isDeepStrictEqual(saved, inputs))
     throw new Error('Release inputs changed since build');
+
+  if (android) {
+    const config = JSON.parse(
+      execFileSync(
+        'unzip',
+        ['-p', resolve(artifact), 'base/assets/app.config'],
+        { encoding: 'utf8' },
+      ),
+    );
+    if (
+      config.android?.googleServicesFile ||
+      config.version !== inputs.version ||
+      config.android?.versionCode !== inputs.buildNumber ||
+      config.android?.package !== inputs.identifier
+    ) {
+      throw new Error('Unexpected Android configuration in the final bundle');
+    }
+  }
 
   // Signing or exporting changes the archive bytes, but preserves the bundle.
   const bundle = android

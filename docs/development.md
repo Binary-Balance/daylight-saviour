@@ -237,8 +237,10 @@ native project, replacing any previous output for that platform.
 
 Set `DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE` to the absolute path of
 the matching Firebase client file outside the checkout. Run
-`npm run release:android`. This requests notification permission in the
-manifest and produces an unsigned arm64 bundle at
+`npm run release:android`. Only prebuild receives the Firebase path.
+The store manifest declares notification permission and removes unused
+overlay, shared storage and biometric permissions. Gradle produces an
+unsigned arm64 bundle at
 `apps/mobile/android/app/build/outputs/bundle/release/app-release.aab`.
 Sign a copy with the upload key in a separate protected step. Keep signing
 credentials out of Expo, Metro and Gradle.

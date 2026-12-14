@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -22,6 +23,7 @@ import {
 } from '../apps/mobile/build/release-config.cjs';
 import {
   iosSigningSettings,
+  releaseEnvironments,
   releaseInputs,
   releaseRecord,
 } from './mobile-release.mjs';
@@ -104,7 +106,7 @@ test('rejects ambiguous tags, missing sequence evidence and collisions', () => {
   );
 });
 
-test('a release cannot silently lose updates, enable testing or omit Android Firebase', () => {
+test('a release cannot silently lose updates or enable testing', () => {
   for (const override of [
     { EXPO_PUBLIC_TIME_ZONE_DATA_MANIFEST_URL: undefined },
     { EXPO_PUBLIC_TIME_ZONE_DATA_TRUSTED_KEYS_JSON: '{}' },
@@ -115,11 +117,10 @@ test('a release cannot silently lose updates, enable testing or omit Android Fir
     { EXPO_PUBLIC_REMINDER_REGISTRATION_URL: undefined },
     { EXPO_PUBLIC_CHANGE_REMINDER_TEST_BUILD: 'true' },
     { EXPO_PUBLIC_SCREENSHOT_MODE: 'true' },
-    { DAYLIGHT_SAVIOUR_RELEASE_PLATFORM: 'android' },
   ]) {
     assert.throws(
       () => createAppConfig(app.expo, { ...env, ...override }),
-      /Invalid release|Disable test|external Firebase/,
+      /Invalid release|Disable test/,
     );
   }
 });
@@ -146,6 +147,35 @@ function put(file, data) {
 }
 
 const hash = (content) => createHash('sha256').update(content).digest('hex');
+
+test('exposes the Firebase path only during Android prebuild', (t) => {
+  assert.throws(() => releaseEnvironments('android', env), /external Firebase/);
+  const file = join(temporaryDirectory(t), 'google-services.json');
+  copyFileSync(
+    'apps/mobile/build/__fixtures__/configured.google-services.json',
+    file,
+  );
+  const source = {
+    ...env,
+    DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE: file,
+    DAYLIGHT_SAVIOUR_IOS_XCCONFIG: '/private/signing.xcconfig',
+  };
+  const { prebuild, native } = releaseEnvironments('android', source);
+  assert.equal(
+    createAppConfig(app.expo, prebuild).android.googleServicesFile,
+    file,
+  );
+  const bundled = createAppConfig(app.expo, native);
+  assert.equal(bundled.android.googleServicesFile, undefined);
+  assert.equal(bundled.android.versionCode, 42);
+  assert.equal(bundled.version, '1.2.3');
+  const ios = releaseEnvironments('ios', source);
+  assert.equal(
+    ios.prebuild.DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE,
+    undefined,
+  );
+  assert.equal(ios.native.DAYLIGHT_SAVIOUR_IOS_XCCONFIG, undefined);
+});
 
 test('requires an external file for Xcode signing settings', (t) => {
   const directory = temporaryDirectory(t);
@@ -254,14 +284,20 @@ test('records the artifact and debug files without recording their external path
   );
   assert.throws(() => releaseRecord(ios, 'private/fixture.aab'), /final/);
 
-  const android = { ...ios, platform: 'android' };
+  const android = {
+    ...ios,
+    platform: 'android',
+    identifier: app.expo.android.package,
+  };
   put('apps/mobile/android/release-inputs.json', JSON.stringify(android));
   const entry =
     'BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libapp.so.sym';
   put(entry, 'symbols');
   const asset = 'base/assets/index.android.bundle';
   put(asset, 'code');
-  execFileSync('zip', ['-q', 'fixture.aab', entry, asset]);
+  const config = 'base/assets/app.config';
+  put(config, JSON.stringify(createAppConfig(app.expo, env)));
+  execFileSync('zip', ['-q', 'fixture.aab', entry, asset, config]);
   const build = 'apps/mobile/android/app/build';
   put(build + '/generated/assets/react/release/index.android.bundle', 'code');
   put(
@@ -273,4 +309,12 @@ test('records the artifact and debug files without recording their external path
   assert.deepEqual(bundle.symbols, [{ entry }]);
   assert.equal(bundle.mappingSha256, hash('mapping'));
   assert.deepEqual(bundle, releaseRecord(android, 'fixture.aab'));
+  const leaked = createAppConfig(app.expo, env);
+  leaked.android.googleServicesFile = '/private/google-services.json';
+  put(config, JSON.stringify(leaked));
+  execFileSync('zip', ['-q', 'leaked.aab', entry, asset, config]);
+  assert.throws(
+    () => releaseRecord(android, 'leaked.aab'),
+    /Unexpected Android/,
+  );
 });

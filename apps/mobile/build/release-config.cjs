@@ -51,14 +51,6 @@ function checkClientInputs(platform, env) {
       'Invalid release reminder endpoint, data manifest or trusted keys',
     );
   }
-  if (
-    platform === 'android' &&
-    !env.DAYLIGHT_SAVIOUR_ANDROID_GOOGLE_SERVICES_FILE?.trim()
-  ) {
-    throw new Error(
-      'Android releases require external Firebase client configuration',
-    );
-  }
 }
 
 // Expo signs release builds with its debug key. The private workflow signs
@@ -95,6 +87,15 @@ function configureRelease(config, env) {
       permissions: [
         ...(config.android.permissions ?? []),
         'android.permission.POST_NOTIFICATIONS',
+      ],
+      // Expo and its dependencies declare these for features the app never uses.
+      blockedPermissions: [
+        ...(config.android.blockedPermissions ?? []),
+        'android.permission.SYSTEM_ALERT_WINDOW',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.USE_BIOMETRIC',
+        'android.permission.USE_FINGERPRINT',
       ],
     },
     ios: {

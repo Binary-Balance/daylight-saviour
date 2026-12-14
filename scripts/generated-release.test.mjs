@@ -24,6 +24,20 @@ test('Android generates the expected unsigned bundle configuration', () => {
   const manifest = text('android/app/src/main/AndroidManifest.xml');
   assert.match(manifest, /android.permission.POST_NOTIFICATIONS/);
   assert.match(manifest, /@drawable\/notification_icon/);
+  for (const permission of [
+    'SYSTEM_ALERT_WINDOW',
+    'READ_EXTERNAL_STORAGE',
+    'WRITE_EXTERNAL_STORAGE',
+    'USE_BIOMETRIC',
+    'USE_FINGERPRINT',
+  ]) {
+    assert.ok(
+      manifest.includes(
+        `android:name="android.permission.${permission}" tools:node="remove"`,
+      ),
+      permission,
+    );
+  }
   const icon = text(
     'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',
   );
