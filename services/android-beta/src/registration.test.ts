@@ -1,4 +1,4 @@
-import { RestError } from '@azure/data-tables';
+import { RestError, TableClient } from '@azure/data-tables';
 import { HttpRequest } from '@azure/functions';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -148,4 +148,36 @@ test('limits bursts per address and worker and resets after a minute', async (t)
   assert.equal((await register(request())).status, 429);
   t.mock.timers.tick(60_000);
   assert.equal((await register(request())).status, 204);
+});
+
+test('the Tables client distinguishes an existing row from other conflicts', async () => {
+  for (const [code, status] of [
+    ['EntityAlreadyExists', 204],
+    ['TableBeingDeleted', 503],
+  ] as const) {
+    const table = new TableClient(
+      'https://storage.example.test',
+      'AndroidBeta',
+      {
+        httpClient: {
+          async sendRequest(request) {
+            // Let the real SDK parse a Table Storage conflict without a network call.
+            const { headers } = request;
+            headers.set('content-type', 'application/json');
+            return {
+              request,
+              headers,
+              status: 409,
+              bodyAsText: JSON.stringify({ 'odata.error': { code } }),
+            };
+          },
+        },
+      },
+    );
+    const register = registrationHandler(origin, table);
+    assert.deepEqual(await register(request(body)), {
+      status,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
 });
