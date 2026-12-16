@@ -60,7 +60,7 @@ jobs:
       - name: Check the Android beta page with a sample endpoint
         run: npm run site:check
         env:
-          ANDROID_BETA_API_ORIGIN: https://sample-beta.azurewebsites.net
+          ANDROID_BETA_API_ORIGIN: https://signup.example.test
 
       - name: Install Bicep
         run: az bicep install --version v0.44.1

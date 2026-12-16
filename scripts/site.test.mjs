@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { registrationEndpoint } from './site-beta.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const links = JSON.parse(
@@ -154,7 +155,7 @@ test('beta signup is direct-link only and closed without an endpoint', () => {
   assert.match(page, /14 days/);
   const policy = read('dist/site/privacy/index.html');
   assert.match(policy, /id="android-beta"/);
-  assert.match(policy, /60 days/);
+  assert.match(policy, /Sign-ups don’t expire automatically/);
   const origin = process.env.ANDROID_BETA_API_ORIGIN;
   if (!origin) {
     assert.match(page, /Registrations are closed/);
@@ -169,4 +170,22 @@ test('beta signup is direct-link only and closed without an endpoint', () => {
   assert.match(page, /type="email"/);
   assert.match(page, /role="status"/);
   assert.match(page, /src="\.\.\/android-beta.js"/);
+});
+
+test('beta builds accept a public HTTPS alias without paths or credentials', () => {
+  assert.equal(registrationEndpoint(''), undefined);
+  assert.equal(
+    registrationEndpoint('https://signup.example.test'),
+    'https://signup.example.test/android-beta',
+  );
+  for (const rejected of [
+    'https://sample.azurewebsites.net',
+    'https://sample.region.azurewebsites.net',
+    'http://signup.example.test',
+    'https://signup.example.test/',
+    'https://signup.example.test?key=test',
+    'https://person@signup.example.test',
+    'https://signup.example.test" injected="',
+  ])
+    assert.throws(() => registrationEndpoint(rejected), /public HTTPS alias/);
 });

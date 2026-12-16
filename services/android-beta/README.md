@@ -32,7 +32,7 @@ npm run build --workspace @daylight-saviour/android-beta
 npm test --workspace @daylight-saviour/android-beta
 npm run infra:validate
 npm run site:check
-ANDROID_BETA_API_ORIGIN=https://sample-beta.azurewebsites.net npm run site:check
+ANDROID_BETA_API_ORIGIN=https://signup.example.test npm run site:check
 ```
 
 The last command builds a fixture. Intercept network requests before testing
@@ -45,22 +45,26 @@ identity, site origin and body limit. Grant operator access separately at table
 scope. Package the workspace’s `host.json`, `package.json`, compiled `dist/` and
 production dependencies at the archive root.
 
-Before enabling the form, verify the deployed origin and preflight, anonymous
-storage denial, duplicate handling, throttling, expiry and log redaction with
-synthetic contacts. Remove the test rows. Set the Pages repository variable
-`ANDROID_BETA_API_ORIGIN` to `https://` plus the module’s `defaultHostName`
-without a trailing slash. Follow the [publication procedure](../../docs/development.md#public-website).
-The endpoint is visible in published HTML. It must contain no secrets.
+Bind an approved public website alias and TLS certificate to the service.
+Keep the Azure hostname, DNS mapping and deployment settings in private
+operations. Verify the alias, origin and preflight, anonymous storage denial,
+duplicate handling, throttling and log redaction with synthetic
+contacts. Remove the test rows.
+
+Set the Pages repository variable `ANDROID_BETA_API_ORIGIN` to the public
+HTTPS alias without a trailing slash, as in the sample above. Never pass an
+Azure resource name or credentials to Pages. Follow the [publication
+procedure](../../docs/development.md#public-website).
 
 ## Retention and removal
 
-The daily 03:37 UTC timer deletes rows at least 60 days old, conditional on
-their last observed ETag. Check for failed runs. Handle withdrawal requests
-privately and delete the matching row earlier. Manage any existing Play
-access separately.
+Registrations remain until deliberately removed. There is no automatic
+expiry. Handle withdrawals privately and delete the matching row. Manage
+any existing Play access separately.
 
 At the end of recruitment, disable the HTTP function first so cached forms
 cannot write. Clear the repository variable and republish to show registrations
-are closed. Verify writes have stopped, purge remaining contacts with approval
-and retire the dedicated stack and operator grants. Remove the temporary route
-and notice when they are no longer needed.
+are closed. Verify writes have stopped. Closing the form must preserve the
+table and the privacy notice. Get approval before deleting remaining records
+or retiring their storage. Remove the public DNS alias before releasing the
+Function App hostname.

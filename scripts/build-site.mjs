@@ -6,6 +6,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { registrationEndpoint } from './site-beta.mjs';
 import { schedule } from './site-weekends.mjs';
 
 const output = 'dist/site';
@@ -38,20 +39,10 @@ const home = read('home.html').replace(
   JSON.stringify(schedule).replaceAll('<', '\\u003c'),
 );
 publishPage('', 'Same alarm, different light', home);
-const origin = process.env.ANDROID_BETA_API_ORIGIN;
+const endpoint = registrationEndpoint(process.env.ANDROID_BETA_API_ORIGIN);
 let registration = '<p>Registrations are closed.</p>';
-if (origin) {
-  if (
-    !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.azurewebsites\.net$/.test(origin)
-  ) {
-    throw new Error(
-      'Expected an HTTPS Azure Functions origin for the Android beta',
-    );
-  }
-  registration = read('registration.html').replace(
-    '{{endpoint}}',
-    origin + '/android-beta',
-  );
+if (endpoint) {
+  registration = read('registration.html').replace('{{endpoint}}', endpoint);
   copyFileSync('site/android-beta.js', output + '/android-beta.js');
 }
 publishPage(

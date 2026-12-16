@@ -62,7 +62,7 @@ resource registrations 'Microsoft.Storage/storageAccounts/tableServices/tables@2
   name: 'AndroidBeta'
 }
 
-// The Functions host uses blobs for the package, host state and timer lease.
+// The Functions host uses blobs for the package and host state.
 resource hostAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: account
   name: guid(account.id, identity.id, blobOwner)
