@@ -2,6 +2,13 @@
 
 Reusable, environment-neutral Bicep modules belong here. Real environment compositions, parameters, identifiers, resource names, endpoints, and deployment evidence remain private.
 
+## Temporary Android beta
+
+[`android-beta.bicep`](android-beta.bicep) provisions independent Flex Consumption
+compute, a managed identity and dedicated storage for the [registration service](../../services/android-beta/README.md).
+The identity can manage host blobs and the signup table. Use fresh resource
+names and an exact site hostname. The module outputs the Function App hostname.
+
 ## Minimal Functions platform
 
 [`minimal-functions-platform.bicep`](minimal-functions-platform.bicep) is the only supported external seam for this platform. Its small interface hides identity, observability, storage, Key Vault, RBAC, Flex Consumption, app settings, and diagnostics orchestration under `internal/`. Callers must not reference internal modules directly.

@@ -775,3 +775,68 @@ footer {
     font-size: 2.375rem;
   }
 }
+
+.beta .daylight::after {
+  background: linear-gradient(90deg, #0c1a2ef5, #0c1a2eb8 38%, transparent 70%);
+}
+.invitation {
+  width: min(43%, 29rem);
+}
+.invitation h1 {
+  font-size: clamp(3.25rem, 5.4vw, 5.75rem);
+  margin-block: 0.34em 0.22em;
+}
+.invitation em {
+  display: block;
+}
+.invitation .kicker,
+.invitation a {
+  color: var(--gold);
+}
+.invitation .lead {
+  font-size: clamp(1.075rem, 1.35vw, 1.25rem);
+  margin-bottom: 1.4rem;
+}
+.invitation label {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.invitation input {
+  display: block;
+  margin: 0.25rem 0 1rem;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  border: 0;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.9rem;
+}
+.invitation .action {
+  margin-top: 1.35rem;
+}
+.invitation .action:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.invitation [role='status']:not(:empty) {
+  margin-top: 1.2rem;
+  font-weight: 600;
+}
+@media (max-width: 51.25em) {
+  .invitation {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+  }
+  .beta .daylight::after {
+    background: linear-gradient(
+      #0c1a2e,
+      transparent 25%,
+      transparent 82%,
+      #0c1a2e
+    );
+  }
+  .invitation .action {
+    width: 100%;
+  }
+}

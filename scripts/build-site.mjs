@@ -32,12 +32,34 @@ function publishPage(slug, title, body) {
   writeFileSync(directory + '/index.html', page);
 }
 
-// Only the illustration needs JavaScript. Keep all reading pages directly accessible.
+// Keep all reading pages directly accessible.
 const home = read('home.html').replace(
   '{{schedule}}',
   JSON.stringify(schedule).replaceAll('<', '\\u003c'),
 );
 publishPage('', 'Same alarm, different light', home);
+const origin = process.env.ANDROID_BETA_API_ORIGIN;
+let registration = '<p>Registrations are closed.</p>';
+if (origin) {
+  if (
+    !/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.azurewebsites\.net$/.test(origin)
+  ) {
+    throw new Error(
+      'Expected an HTTPS Azure Functions origin for the Android beta',
+    );
+  }
+  registration = read('registration.html').replace(
+    '{{endpoint}}',
+    origin + '/android-beta',
+  );
+  copyFileSync('site/android-beta.js', output + '/android-beta.js');
+}
+publishPage(
+  'android-beta',
+  'Android beta',
+  read('android-beta.html').replace('{{registration}}', registration),
+);
+
 const pages = {
   help: 'Help',
   privacy: 'Privacy policy',
