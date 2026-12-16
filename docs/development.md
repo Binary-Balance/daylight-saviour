@@ -214,8 +214,11 @@ advances them on the visitor's device without contacting a service. Republish
 when the reviewed pack changes. Once dates run out, the homepage labels the
 last change as an example. The Expo web export is separate.
 
-Keep the project path and the `help/`, `privacy/` and `acknowledgements/`
-directories stable. The reading pages work without JavaScript. Check the
+Use `https://daylightsaviour.binarybalance.com.au/` for public links.
+Keep `help/`, `privacy/` and `acknowledgements/` stable. Use relative links
+so the same files work at the domain root and the original Pages project path.
+Check that old addresses redirect to the corresponding pages after a domain
+change. The reading pages work without JavaScript. Check the
 homepage with both motion settings and the regional controls before release.
 
 With owner approval, set the repository’s **Pages** source to **GitHub Actions**

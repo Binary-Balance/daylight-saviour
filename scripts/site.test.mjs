@@ -6,10 +6,23 @@ const read = (path) => readFileSync(path, 'utf8');
 const links = JSON.parse(
   read('apps/mobile/src/features/status/support-links.json'),
 );
-const root = 'https://binary-balance.github.io/daylight-saviour/';
+const site = 'https://daylightsaviour.binarybalance.com.au/';
 const repo = 'https://github.com/Binary-Balance/daylight-saviour';
 
-test('pages and local links work under the Pages project path', () => {
+test('Settings opens the permanent HTTPS links directly', () => {
+  for (const slug of ['help', 'privacy', 'acknowledgements']) {
+    assert.equal(links[slug], site + slug + '/');
+  }
+});
+
+for (const root of [
+  site,
+  'https://binary-balance.github.io/daylight-saviour/',
+]) {
+  test(`pages and local links work at ${root}`, () => checkPages(root));
+}
+
+function checkPages(root) {
   for (const slug of [
     '',
     'help',
@@ -19,7 +32,6 @@ test('pages and local links work under the Pages project path', () => {
   ]) {
     const path = slug ? slug + '/' : '';
     const url = root + path;
-    if (slug && slug !== 'methodology') assert.equal(links[slug], url);
     const page = read('dist/site/' + path + 'index.html');
     assert.match(page, /<html lang="en-AU">/);
     assert.match(page, /<h1>[^<]+/);
@@ -44,7 +56,7 @@ test('pages and local links work under the Pages project path', () => {
       assert.ok(page.includes(`href="#${id}"`), id);
     }
   }
-});
+}
 
 test('help, Settings and issue forms separate ordinary and private reporting', () => {
   assert.equal(links.source, repo);
