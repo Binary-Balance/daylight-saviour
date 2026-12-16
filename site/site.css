@@ -68,8 +68,8 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 :focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
+  outline: 3px solid var(--focus, var(--ink));
+  outline-offset: 2px;
 }
 a {
   text-decoration-thickness: 1px;
@@ -240,6 +240,7 @@ footer .fine {
   margin-top: 24px;
 }
 .skip {
+  --focus: var(--gold);
   position: absolute;
   z-index: 10;
   top: -100px;
@@ -428,6 +429,7 @@ footer,
 .app,
 .sunrise,
 .reading .title {
+  --focus: var(--gold);
   background: var(--blue);
   color: #fff8e9;
 }
