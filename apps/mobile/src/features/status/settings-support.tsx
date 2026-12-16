@@ -24,7 +24,8 @@ export default function SettingsSupport({
   async function open(url: string) {
     setFailedLink(null);
     try {
-      await Linking.openURL(url);
+      const request: Promise<unknown> = Linking.openURL(url);
+      await request;
     } catch {
       setFailedLink(url);
     }
