@@ -3,48 +3,41 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#081426" />
+    <meta name="theme-color" content="#0c1a2e" />
     <title>{{title}} · Daylight Saviour</title>
-    <link rel="icon" href="../favicon.png" />
-    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="{{root}}favicon.png" />
+    <link rel="stylesheet" href="{{root}}site.css" />
   </head>
-  <body id="top" class="{{slug}}">
-    <a href="#content" class="skip">Skip to content</a>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
     <header>
-      <div class="bar wrap">
-        <a href="../" class="brand"
-          ><img width="36" height="36" alt="" src="../icon.png" />Daylight
-          Saviour</a
-        >
+      <div class="wrap">
+        {{wordmark}}
         <nav aria-label="Main">
-          <a href="../help/">Help</a><a href="../privacy/">Privacy</a>
+          <div class="wide">{{links}}</div>
+          <details>
+            <summary>Menu</summary>
+            <div>{{links}}</div>
+          </details>
         </nav>
       </div>
-      <div class="horizon">
-        <div class="wrap">
-          <h1>{{title}}</h1>
-          <p>{{intro}}</p>
-        </div>
-      </div>
     </header>
-    <main id="content" class="wrap">
-      <nav class="contents" aria-label="On this page">
-        <strong>On this page</strong>
-        {{contents}}
-      </nav>
-      <article>{{body}}</article>
-    </main>
+    <main id="main">{{body}}</main>
     <footer>
-      <nav class="wrap" aria-label="Footer">
-        <a href="../help/">Help</a>
-        <a href="../privacy/">Privacy policy</a>
-        <a href="../acknowledgements/">Acknowledgements</a>
-        <a href="https://github.com/Binary-Balance/daylight-saviour"
-          >Source code</a
-        >
-        <a href="#top">Back to top ↑</a>
-      </nav>
+      <div class="wrap">
+        {{wordmark}}
+        <nav aria-label="More information">
+          <a href="{{root}}help/">Help</a>
+          <a href="{{root}}privacy/">Privacy</a>
+          <a href="{{root}}methodology/">Methodology</a>
+          <a href="{{root}}acknowledgements/">Credits</a>
+          <a href="https://github.com/Binary-Balance/daylight-saviour"
+            >Source ↗</a
+          >
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </div>
+      <div class="wrap fine">© Binary Balance · Made for Australia</div>
     </footer>
   </body>
 </html>

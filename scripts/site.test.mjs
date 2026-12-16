@@ -9,14 +9,22 @@ const links = JSON.parse(
 const root = 'https://binary-balance.github.io/daylight-saviour/';
 const repo = 'https://github.com/Binary-Balance/daylight-saviour';
 
-test('each Settings page works as a direct visit under the Pages project path', () => {
-  for (const slug of ['help', 'privacy', 'acknowledgements']) {
-    const url = root + slug + '/';
-    assert.equal(links[slug], url);
-    const page = read(`dist/site/${slug}/index.html`);
+test('pages and local links work under the Pages project path', () => {
+  for (const slug of [
+    '',
+    'help',
+    'privacy',
+    'acknowledgements',
+    'methodology',
+  ]) {
+    const path = slug ? slug + '/' : '';
+    const url = root + path;
+    if (slug && slug !== 'methodology') assert.equal(links[slug], url);
+    const page = read('dist/site/' + path + 'index.html');
     assert.match(page, /<html lang="en-AU">/);
-    assert.match(page, /<h1>[^<]+<\/h1>/);
-    assert.doesNotMatch(page, /\{\{|<script|mailto:|@/i);
+    assert.match(page, /<h1>[^<]+/);
+    assert.doesNotMatch(page, /\{\{|mailto:|@/i);
+    if (slug) assert.doesNotMatch(page, /<script/i);
     for (const [, path] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const target = new URL(path, url);
       assert.equal(target.protocol, 'https:', path);
@@ -79,4 +87,50 @@ test('the policy explains deletion, inactivity, operational records and private 
   ]) {
     assert.ok(policy.includes(detail), detail);
   }
+});
+
+test('the homepage ships local assets and only the clock comparison script', () => {
+  const home = read('dist/site/index.html');
+  const scripts = [...home.matchAll(/<script[^>]* src="([^"]+)"/g)];
+  assert.deepEqual(
+    scripts.map((match) => match[1]),
+    ['mornings.js'],
+  );
+  assert.doesNotMatch(
+    home,
+    /store link preview|testflight|closed testing|#store/i,
+  );
+  for (const [, path] of read('dist/site/site.css').matchAll(
+    /url\(['"]?([^'")]+)['"]?\)/g,
+  )) {
+    assert.ok(existsSync('dist/site/' + path), path);
+  }
+});
+
+test('the packaged dates compare the same Australian day in each region', () => {
+  const home = read('dist/site/index.html');
+  const data = home.match(
+    /<script id="schedule" type="application\/json">([^<]+)<\/script>/,
+  );
+  const { weekends } = JSON.parse(data[1]);
+  const autumn = weekends.findIndex(
+    ({ at }) => at === Date.parse('2027-04-03T16:00:00Z'),
+  );
+  assert.ok(autumn >= 0);
+  const back = weekends[autumn];
+  const forward = weekends[autumn + 1];
+  assert.deepEqual(back.dates, ['Sat 3 Apr', 'Sun 4 Apr']);
+  assert.equal(back.title, 'Sunday 4 April 2027');
+  assert.equal(back.forward, false);
+  assert.deepEqual(
+    back.places.map((p) => p.times),
+    ['3 am → 2 am', 'No change', '2 am → 1:30 am'],
+  );
+  assert.equal(forward.at, Date.parse('2027-10-02T16:00:00Z'));
+  assert.deepEqual(forward.dates, ['Sat 2 Oct', 'Sun 3 Oct']);
+  assert.equal(forward.forward, true);
+  assert.deepEqual(
+    forward.places.map((p) => p.times),
+    ['2 am → 3 am', 'No change', '2 am → 2:30 am'],
+  );
 });

@@ -1,59 +1,61 @@
 import {
   copyFileSync,
+  cpSync,
   mkdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { schedule } from './site-weekends.mjs';
 
 const output = 'dist/site';
-const template = readFileSync('site/page.html', 'utf8');
-const pages = {
-  help: [
-    'Help',
-    'Choose your time zone, check the next clock change and manage reminders.',
-  ],
-  privacy: [
-    'Privacy policy',
-    'How Daylight Saviour uses your data and how to delete a reminder registration.',
-  ],
-  acknowledgements: [
-    'Acknowledgements',
-    'The data, software and people behind Daylight Saviour.',
-  ],
-};
+const read = (name) => readFileSync('site/' + name, 'utf8');
+const template = read('page.html')
+  .replaceAll('{{wordmark}}', read('wordmark.html'))
+  .replaceAll('{{links}}', read('navigation.html'));
 
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output, { recursive: true });
-for (const file of ['site.css', 'coast.svg']) {
-  copyFileSync(`site/${file}`, `${output}/${file}`);
-}
-for (const file of ['icon.png', 'favicon.png']) {
-  copyFileSync(`apps/mobile/assets/images/${file}`, `${output}/${file}`);
-}
+cpSync('site/assets', output + '/assets', { recursive: true });
+for (const file of ['site.css', 'mornings.js'])
+  copyFileSync('site/' + file, output + '/' + file);
+copyFileSync('apps/mobile/assets/images/favicon.png', output + '/favicon.png');
 
-for (const [slug, [title, intro]] of Object.entries(pages)) {
-  const body = readFileSync(`site/${slug}.html`, 'utf8');
-  const sections = [...body.matchAll(/<h2 id="([a-z-]+)">([^<]+)<\/h2>/g)];
-  const contents = sections
-    .map(([, id, label]) => `<a href="#${id}">${label}</a>`)
-    .join('\n');
-  const html = template
-    .replace('{{slug}}', slug)
+function publishPage(slug, title, body) {
+  const root = slug ? '../' : './';
+  const page = template
+    .replaceAll('{{root}}', root)
     .replaceAll('{{title}}', title)
-    .replace('{{intro}}', intro)
-    .replace('{{contents}}', contents)
-    .replace('{{body}}', body)
-    .replaceAll(`href="../${slug}/"`, `href="../${slug}/" aria-current="page"`);
-  mkdirSync(`${output}/${slug}`);
-  writeFileSync(`${output}/${slug}/index.html`, html);
+    .replace('{{body}}', body);
+  const directory = slug ? output + '/' + slug : output;
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(directory + '/index.html', page);
 }
 
-// Keep the beta entry point useful until the full homepage ships.
-writeFileSync(
-  `${output}/index.html`,
-  `<!doctype html>
-<html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daylight Saviour</title><meta http-equiv="refresh" content="0;url=help/">
-<a href="help/">Daylight Saviour help</a></html>`,
+// Only the illustration needs JavaScript. Keep all reading pages directly accessible.
+const home = read('home.html').replace(
+  '{{schedule}}',
+  JSON.stringify(schedule).replaceAll('<', '\\u003c'),
 );
+publishPage('', 'Same alarm, different light', home);
+const pages = {
+  help: 'Help',
+  privacy: 'Privacy policy',
+  methodology: 'How we check the time',
+  acknowledgements: 'Acknowledgements',
+};
+for (const [slug, title] of Object.entries(pages)) {
+  const article = read(slug + '.html');
+  const contents = Array.from(
+    article.matchAll(/<h2 id="([a-z-]+)">([^<]+)<\/h2>/g),
+    ([, id, label]) => `<a href="#${id}">${label}</a>`,
+  ).join('\n');
+  publishPage(
+    slug,
+    title,
+    read('reading.html')
+      .replace('{{title}}', title)
+      .replace('{{contents}}', contents)
+      .replace('{{article}}', article),
+  );
+}
