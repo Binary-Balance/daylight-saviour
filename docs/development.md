@@ -221,6 +221,10 @@ Check that old addresses redirect to the corresponding pages after a domain
 change. The reading pages work without JavaScript. Check the
 homepage with both motion settings and the regional controls before release.
 
+The direct link `android-beta/` shows registrations as closed unless the site
+build has a configured endpoint. See [Android beta registration](../services/android-beta/README.md)
+for the temporary form, data retention and shutdown procedure.
+
 With owner approval, set the repository’s **Pages** source to **GitHub Actions**
 and run [Publish public site](../.github/workflows/pages.yml) from reviewed
 `main`. This workflow publishes only the checked static files. A push or pull

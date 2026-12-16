@@ -1,0 +1,28 @@
+<form id="registration" method="post" data-endpoint="{{endpoint}}" hidden>
+  <label for="first-name">First name</label>
+  <input id="first-name" autocomplete="given-name" maxlength="80" required />
+  <label for="email">Google Play email address</label>
+  <input
+    id="email"
+    type="email"
+    autocomplete="email"
+    maxlength="254"
+    autocapitalize="none"
+    spellcheck="false"
+    required
+  />
+  <label hidden
+    >Website <input id="website" tabindex="-1" autocomplete="off"
+  /></label>
+  <p class="fine">
+    We’ll use your details only to organise this test. If invited, you’ll get a
+    link to opt in on Google Play.
+    <a href="../privacy/#android-beta">How we use your details</a>
+  </p>
+  <button class="action" type="submit">
+    Register my interest <span aria-hidden="true">→</span>
+  </button>
+</form>
+<p id="result" role="status" tabindex="-1"></p>
+<noscript>Please enable JavaScript to register your interest.</noscript>
+<script src="../android-beta.js"></script>

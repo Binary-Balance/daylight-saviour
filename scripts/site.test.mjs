@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { registrationEndpoint } from './site-beta.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 const links = JSON.parse(
@@ -29,6 +30,7 @@ function checkPages(root) {
     'privacy',
     'acknowledgements',
     'methodology',
+    'android-beta',
   ]) {
     const path = slug ? slug + '/' : '';
     const url = root + path;
@@ -36,7 +38,7 @@ function checkPages(root) {
     assert.match(page, /<html lang="en-AU">/);
     assert.match(page, /<h1>[^<]+/);
     assert.doesNotMatch(page, /\{\{|mailto:|@/i);
-    if (slug) assert.doesNotMatch(page, /<script/i);
+    if (slug && slug !== 'android-beta') assert.doesNotMatch(page, /<script/i);
     for (const [, path] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
       const target = new URL(path, url);
       assert.equal(target.protocol, 'https:', path);
@@ -145,4 +147,45 @@ test('the packaged dates compare the same Australian day in each region', () => 
     forward.places.map((p) => p.times),
     ['2 am → 3 am', 'No change', '2 am → 2:30 am'],
   );
+});
+
+test('beta signup is direct-link only and closed without an endpoint', () => {
+  const page = read('dist/site/android-beta/index.html');
+  assert.doesNotMatch(read('dist/site/index.html'), /android-beta/);
+  assert.match(page, /14 days/);
+  const policy = read('dist/site/privacy/index.html');
+  assert.match(policy, /id="android-beta"/);
+  assert.match(policy, /Sign-ups don’t expire automatically/);
+  const origin = process.env.ANDROID_BETA_API_ORIGIN;
+  if (!origin) {
+    assert.match(page, /Registrations are closed/);
+    assert.doesNotMatch(page, /<form|<input|<script/);
+    assert.equal(existsSync('dist/site/android-beta.js'), false);
+    return;
+  }
+  assert.ok(page.includes('data-endpoint="' + origin + '/android-beta"'));
+  assert.match(page, /method="post"/);
+  assert.match(page, /href="\.\.\/privacy\/#android-beta"/);
+  assert.match(page, /autocomplete="given-name"/);
+  assert.match(page, /type="email"/);
+  assert.match(page, /role="status"/);
+  assert.match(page, /src="\.\.\/android-beta.js"/);
+});
+
+test('beta builds accept a public HTTPS alias without paths or credentials', () => {
+  assert.equal(registrationEndpoint(''), undefined);
+  assert.equal(
+    registrationEndpoint('https://signup.example.test'),
+    'https://signup.example.test/android-beta',
+  );
+  for (const rejected of [
+    'https://sample.azurewebsites.net',
+    'https://sample.region.azurewebsites.net',
+    'http://signup.example.test',
+    'https://signup.example.test/',
+    'https://signup.example.test?key=test',
+    'https://person@signup.example.test',
+    'https://signup.example.test" injected="',
+  ])
+    assert.throws(() => registrationEndpoint(rejected), /public HTTPS alias/);
 });

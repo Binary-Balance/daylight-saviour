@@ -6,6 +6,8 @@ status: accepted
 
 MVP Azure infrastructure will comprise one 512 MB Flex Consumption Function App with no always-ready instances, one Storage account for signed data packs and Table entities, one Key Vault for APNs private material and other secrets, Application Insights, managed identities, and least-privilege RBAC. FCM authorization uses keyless workload identity federation from the Azure runtime identity. HTTP functions manage installation-scoped subscriptions; a five-minute timer determines due zone/reminder combinations from the active data pack and dispatches directly through APNs and FCM.
 
+Temporary [Android beta recruitment](../../services/android-beta/README.md) uses a separate, removable Function App, identity and Storage account. This keeps volunteer contact details and operator access separate from the app’s reminder subscriptions, credentials and data packs.
+
 ## Consequences
 
 - Subscriptions share one fixed partition with one row per installation, so a Home Time Zone change updates that row in place. Dispatch queries only subscriptions in due zones.

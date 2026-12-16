@@ -6,6 +6,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { registrationEndpoint } from './site-beta.mjs';
 import { schedule } from './site-weekends.mjs';
 
 const output = 'dist/site';
@@ -32,12 +33,24 @@ function publishPage(slug, title, body) {
   writeFileSync(directory + '/index.html', page);
 }
 
-// Only the illustration needs JavaScript. Keep all reading pages directly accessible.
+// Keep all reading pages directly accessible.
 const home = read('home.html').replace(
   '{{schedule}}',
   JSON.stringify(schedule).replaceAll('<', '\\u003c'),
 );
 publishPage('', 'Same alarm, different light', home);
+const endpoint = registrationEndpoint(process.env.ANDROID_BETA_API_ORIGIN);
+let registration = '<p>Registrations are closed.</p>';
+if (endpoint) {
+  registration = read('registration.html').replace('{{endpoint}}', endpoint);
+  copyFileSync('site/android-beta.js', output + '/android-beta.js');
+}
+publishPage(
+  'android-beta',
+  'Android beta',
+  read('android-beta.html').replace('{{registration}}', registration),
+);
+
 const pages = {
   help: 'Help',
   privacy: 'Privacy policy',
