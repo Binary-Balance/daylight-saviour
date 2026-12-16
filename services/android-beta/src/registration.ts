@@ -117,14 +117,21 @@ export function registrationHandler(origin: string, store: Store) {
   };
 }
 
-function isDuplicate(error: unknown) {
+function isDuplicate(error: unknown): boolean {
   if (!(error instanceof RestError) || error.statusCode !== 409) return false;
   if (error.code === 'EntityAlreadyExists') return true;
   const { details } = error;
+  if (!details || typeof details !== 'object') return false;
+  if ('errorCode' in details)
+    return details.errorCode === 'EntityAlreadyExists';
+
+  // The Tables client decodes a JSON conflict under details.odataError.
+  if (!('odataError' in details)) return false;
+  const { odataError } = details;
   return (
-    details &&
-    typeof details === 'object' &&
-    'errorCode' in details &&
-    details.errorCode === 'EntityAlreadyExists'
+    typeof odataError === 'object' &&
+    odataError !== null &&
+    'code' in odataError &&
+    odataError.code === 'EntityAlreadyExists'
   );
 }
