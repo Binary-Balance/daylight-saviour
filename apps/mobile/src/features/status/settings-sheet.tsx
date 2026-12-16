@@ -12,8 +12,10 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { australianEnglish as copy } from '@daylight-saviour/copy';
 
 import { displayTextMaxScale, type DaylightSaviourPalette } from '../../theme';
+import SettingsSupport from './settings-support';
+import type { SupportFacts } from './support-diagnostic';
 
-export interface SettingsSheetFacts {
+export interface SettingsSheetFacts extends SupportFacts {
   readonly friendlyZoneLabel: string;
 }
 
@@ -70,53 +72,54 @@ export default function SettingsSheet({
             testID="settings-modal-safe-area"
           >
             <View style={styles.modalBackdrop}>
-              <ScrollView
+              <View
                 accessibilityViewIsModal
-                contentContainerStyle={styles.settingsSheet}
-                style={[
-                  styles.settingsScroll,
-                  { backgroundColor: palette.surface },
-                ]}
+                style={[styles.sheet, { backgroundColor: palette.surface }]}
               >
-                <Text
-                  accessibilityRole="header"
-                  maxFontSizeMultiplier={displayTextMaxScale(
-                    styles.heading.fontSize,
-                  )}
-                  style={[styles.heading, { color: palette.ink }]}
-                >
-                  {copy.settings.heading}
-                </Text>
-                <Text style={[styles.body, { color: palette.ink }]}>
-                  {copy.settings.homeTimeZone(facts.friendlyZoneLabel)}
-                </Text>
-                {nativeApplicationVersion && nativeBuildVersion ? (
-                  <Text style={[styles.body, { color: palette.ink }]}>
-                    {copy.settings.appVersion(
-                      nativeApplicationVersion,
-                      nativeBuildVersion,
-                    )}
-                  </Text>
-                ) : null}
-                {dataFreshness}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setOpen(false)}
-                  style={[
-                    styles.closeButton,
-                    { backgroundColor: palette.actionFill },
-                  ]}
-                >
+                <ScrollView contentContainerStyle={styles.settingsSheet}>
                   <Text
+                    accessibilityRole="header"
+                    maxFontSizeMultiplier={displayTextMaxScale(
+                      styles.heading.fontSize,
+                    )}
+                    style={[styles.heading, { color: palette.ink }]}
+                  >
+                    {copy.settings.heading}
+                  </Text>
+                  <Text style={[styles.body, { color: palette.ink }]}>
+                    {copy.settings.homeTimeZone(facts.friendlyZoneLabel)}
+                  </Text>
+                  {nativeApplicationVersion && nativeBuildVersion ? (
+                    <Text style={[styles.body, { color: palette.ink }]}>
+                      {copy.settings.appVersion(
+                        nativeApplicationVersion,
+                        nativeBuildVersion,
+                      )}
+                    </Text>
+                  ) : null}
+                  {dataFreshness}
+                  <SettingsSupport facts={facts} palette={palette} />
+                </ScrollView>
+                <View style={[styles.footer, { borderTopColor: palette.rule }]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setOpen(false)}
                     style={[
-                      styles.closeButtonText,
-                      { color: palette.onActionFill },
+                      styles.closeButton,
+                      { backgroundColor: palette.actionFill },
                     ]}
                   >
-                    {copy.settings.closeButton}
-                  </Text>
-                </Pressable>
-              </ScrollView>
+                    <Text
+                      style={[
+                        styles.closeButtonText,
+                        { color: palette.onActionFill },
+                      ]}
+                    >
+                      {copy.settings.closeButton}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
             </View>
           </SafeAreaView>
         </SafeAreaProvider>
@@ -174,5 +177,10 @@ const styles = StyleSheet.create({
     gap: 16,
     padding: 24,
   },
-  settingsScroll: { maxHeight: '100%' },
+  sheet: { maxHeight: '100%' },
+  footer: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
 });

@@ -1,0 +1,119 @@
+<section class="sunrise">
+  <div
+    class="daylight"
+    role="img"
+    aria-label="A Sydney bedside clock at 6.30 am, with morning light over the harbour"
+  >
+    <div></div>
+  </div>
+  <div class="wrap">
+    <div class="poem">
+      <h1>Same alarm.<br /><em>Different light.</em></h1>
+      <p class="lead">
+        Daylight Saviour tells you when your clocks change in Australia, which
+        way and by how much.
+      </p>
+      <a class="action" href="#example"
+        >Check a clock change <span aria-hidden="true">↓</span></a
+      >
+    </div>
+  </div>
+</section>
+<div class="dimmer">
+  <div class="wrap">
+    <div class="time-at">
+      <svg
+        viewBox="0 0 42 42"
+        width="40"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        aria-hidden="true"
+      >
+        <circle cx="21" cy="21" r="19" />
+        <path
+          d="M21 21v14m0-14-3 10"
+          stroke-width="2.8"
+          stroke-linecap="round"
+        />
+        <path d="M21 3v3m0 30v3M3 21h3m30 0h3" />
+      </svg>
+      <div><b>Sydney, 6:30 am</b><span>April 2027 · Example</span></div>
+    </div>
+    <div class="tabs" role="group" aria-label="Compare mornings" hidden>
+      <button aria-pressed="false">Sat 3 Apr</button
+      ><button aria-pressed="true">Sun 4 Apr</button>
+    </div>
+    <p aria-live="polite" class="response">
+      In this example, clocks go back an hour. More light at breakfast.
+    </p>
+  </div>
+</div>
+<section class="places wrap" id="example">
+  <div>
+    <p class="kicker">Sunday 4 April 2027 &nbsp; / &nbsp; Example</p>
+    <h2>What changes<br /><em>where you live?</em></h2>
+    <p class="lead">
+      Sydney clocks go back an hour. Brisbane stays on standard time. Lord Howe
+      Island clocks go back 30 minutes.
+    </p>
+    <div class="tabs" role="group" aria-label="Choose a region" hidden>
+      <button aria-pressed="true">Sydney</button
+      ><button aria-pressed="false">Brisbane</button
+      ><button aria-pressed="false">Lord Howe</button>
+    </div>
+  </div>
+  <div class="dial" aria-live="polite">
+    <svg viewBox="0 0 400 205" aria-hidden="true">
+      <path
+        d="M12 200a188 188 0 0 1 376 0"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="12"
+        stroke-dasharray="1.5 8.36"
+      />
+      <path d="M22 200a178 178 0 0 1 356 0" fill="none" stroke="currentColor" />
+      <circle cx="200" cy="22" r="9" />
+    </svg>
+    <div>
+      <p class="kicker">Sydney</p>
+      <strong>3 am → 2 am</strong>
+      <p>Back one hour</p>
+    </div>
+  </div>
+</section>
+<section class="app" id="app">
+  <div class="wrap">
+    <div class="moon">
+      <img
+        class="phone"
+        width="432"
+        height="912"
+        loading="lazy"
+        src="assets/night.png"
+        alt="Example Android report for Sydney showing the backward change on 4 April 2027."
+      />
+    </div>
+    <div>
+      <p class="kicker">Inside Daylight Saviour</p>
+      <h2>A little warning<br /><em>before Sunday.</em></h2>
+      <p class="lead">
+        Choose your Home Time Zone once. See your local time and next change at
+        a glance.
+      </p>
+      <p>
+        Want a reminder? Choose a week before, a day before or both. No account
+        or location access needed.
+      </p>
+      <p>Coming soon to Android and iPhone.</p>
+      <p class="fine">
+        <a href="privacy/">How reminders use your data</a> &nbsp; · &nbsp;
+        <a href="help/">Explore help</a>
+      </p>
+    </div>
+  </div>
+</section>
+<script id="schedule" type="application/json">
+  {{schedule}}
+</script>
+<script src="mornings.js" defer></script>

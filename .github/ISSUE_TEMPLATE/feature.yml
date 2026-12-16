@@ -1,0 +1,21 @@
+name: Suggest a change
+description: Share an idea for the app or the website.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This suggestion is public.** Leave out personal information, identifiers,
+        push tokens, credentials and logs. Check screenshots for private details.
+        [Report vulnerabilities privately](https://github.com/Binary-Balance/daylight-saviour/security/advisories/new).
+        For private data enquiries, use the developer contact in the store listing.
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      description: An example of when this would help is useful.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Daylight Saviour help?

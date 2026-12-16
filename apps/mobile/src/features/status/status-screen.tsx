@@ -17,6 +17,7 @@ import DataFreshnessSection, {
 import DaylightSavingStatusHero from './daylight-saving-status-hero';
 import SettingsSheet from './settings-sheet';
 import ChangeReminderSection from '../change-reminders/change-reminder-section';
+import type { ChangeReminderSessionSnapshot } from '../change-reminders/change-reminder-session';
 import { productionAppSleepAdapters } from '../change-reminders/app-sleep-production-adapters';
 import { productionChangeReminderAdapters } from '../change-reminders/change-reminder-production-adapters';
 import { screenshotChangeReminderAdapters } from '../change-reminders/change-reminder-screenshot-adapters';
@@ -114,6 +115,9 @@ export default function StatusScreen({
   const reducedMotion = useReducedMotion(reducedMotionOverride);
   const acknowledgedDuringOpening = useRef<string | null>(null);
   const scrollView = useRef<ScrollView>(null);
+  const [reminders, setReminders] = useState<ChangeReminderSessionSnapshot>({
+    kind: 'loading',
+  });
   const viewModel = createStatusViewModel(
     dataPackSnapshot.pack,
     dataPackSnapshot.freshness,
@@ -194,6 +198,7 @@ export default function StatusScreen({
           appSleepAdapters={appSleepAdapters}
           homeTimeZone={viewModel.zoneId}
           onPermissionDialog={onPermissionDialog}
+          onSnapshotChange={setReminders}
           palette={palette}
           testBuild={changeReminderTestBuildEnabled()}
           verifiedNoEvent={
@@ -224,7 +229,14 @@ export default function StatusScreen({
               palette={palette}
             />
           }
-          facts={{ friendlyZoneLabel: viewModel.friendlyZoneLabel }}
+          facts={{
+            friendlyZoneLabel: viewModel.friendlyZoneLabel,
+            zoneId: viewModel.zoneId,
+            freshness: viewModel.freshness,
+            packVersion: viewModel.packVersion,
+            schemaVersion: dataPackSnapshot.pack.schemaVersion,
+            reminders,
+          }}
           palette={palette}
           reducedMotion={reducedMotion}
         />

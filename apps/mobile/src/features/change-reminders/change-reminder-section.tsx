@@ -494,6 +494,7 @@ export default function ChangeReminderSection({
   appSleepAdapters = null,
   homeTimeZone,
   onPermissionDialog,
+  onSnapshotChange,
   palette,
   testBuild = false,
   verifiedNoEvent = false,
@@ -504,6 +505,7 @@ export default function ChangeReminderSection({
   // Keep it stable: a new one starts a new session, losing an enable in
   // progress.
   readonly onPermissionDialog?: (() => void) | undefined;
+  readonly onSnapshotChange?: (snapshot: ChangeReminderSessionSnapshot) => void;
   readonly palette: DaylightSaviourPalette;
   readonly testBuild?: boolean;
   readonly verifiedNoEvent?: boolean;
@@ -514,6 +516,7 @@ export default function ChangeReminderSection({
     onPermissionDialog,
   );
   const installationId = useTestInstallationId(adapters, snapshot, testBuild);
+  useEffect(() => onSnapshotChange?.(snapshot), [onSnapshotChange, snapshot]);
   const appSleep = useAppSleepGuidance(appSleepAdapters);
 
   const card = cardOf(snapshot);

@@ -1,0 +1,180 @@
+<h2 id="overview">What the app needs</h2>
+<p>
+  Daylight Saviour is made by Binary Balance. You can check Australian clock
+  changes without an account, location access or notifications. We don’t sell
+  your data, show ads, track you across apps or collect behavioural analytics.
+</p>
+<p>
+  Your phone suggests a Home Time Zone from its time settings. The app saves
+  your choice, verified time-zone data, the last update check and which recent
+  clock changes you’ve acknowledged.
+</p>
+<p>
+  The app checks for signed time-zone updates when opened, periodically when you
+  return to the app and when you ask. These requests can include the last file
+  version and modification date. Like any internet request, they expose an IP
+  address to the host.
+</p>
+
+<h2 id="registration">Optional reminders</h2>
+<p>
+  If you enable Change Reminders, we use your phone’s notification permission
+  and register this installation with our service. To send reminders, update
+  your preferences and protect the registration, the service stores:
+</p>
+<ul>
+  <li>A random installation identifier.</li>
+  <li>
+    A push token, your platform, Home Time Zone and one-week and one-day alert
+    choices.
+  </li>
+  <li>When you registered and when the app last contacted the service.</li>
+</ul>
+<p>
+  The app keeps the registration and its credential in protected device storage.
+  Requests use HTTPS. Our service encrypts stored records. Updates and deletion
+  require the installation credential. Our reminder code keeps push tokens and
+  credentials out of its logs.
+</p>
+
+<h2 id="delivery">Who delivers notifications</h2>
+<p>
+  Google Firebase Cloud Messaging delivers Android notifications. Apple Push
+  Notification service delivers iPhone notifications. These services receive a
+  push token and the reminder message, including clock-change details for your
+  selected zone.
+</p>
+<p>
+  On Android, the
+  <a
+    href="https://firebase.google.com/docs/reference/android/com/google/firebase/messaging/FirebaseMessaging"
+    >Firebase messaging SDK</a
+  >
+  can create an installation identifier and refresh a token with Google at
+  startup, even before you enable reminders. This does not sign you up for our
+  reminders.
+  <a href="https://firebase.google.com/docs/android/play-data-disclosure"
+    >Google’s SDK disclosure</a
+  >
+  explains how Firebase uses app, device and software version information to
+  maintain its services. Expo Notifications uses the device push token. We don’t
+  route reminders through Expo’s push service.
+</p>
+<p>
+  These providers handle their own service data under
+  <a href="https://firebase.google.com/support/privacy"
+    >Google’s Firebase privacy information</a
+  >
+  and <a href="https://www.apple.com/legal/privacy/">Apple’s privacy policy</a>.
+</p>
+
+<h2 id="delete">Delete your registration</h2>
+<p class="note">
+  <strong>Before uninstalling</strong>, open Change Reminders while online. Turn
+  off both timings and confirm <strong>Disable and delete reminders</strong>. If
+  you see a deletion error, check your network connection and follow the app’s
+  instructions to retry.
+</p>
+<p>
+  If your phone has blocked notifications, use
+  <strong>Open notification settings</strong>
+  to allow them again so you can reach the timing switches. Blocking
+  notifications or uninstalling alone does not tell the service to delete your
+  registration.
+</p>
+<p>
+  A successful deletion removes the subscription, including the push token and
+  credential hash. Enabling reminders again creates a new registration. We also
+  remove the subscription if the provider reports the token as permanently
+  invalid.
+</p>
+
+<h2 id="retention">How long records last</h2>
+<p>
+  While reminders are enabled, registration, updates and successful check-ins
+  count as contact. After 30 days without contact, the app checks in when you
+  next open it or return to it online.
+</p>
+<ul>
+  <li>
+    <strong>After 12 months</strong> (365 days) without contact, any reminders
+    we send ask you to tap to keep them on. Open the app online to check in. A
+    zone with no scheduled clock change gets no reminder or warning.
+  </li>
+  <li>
+    <strong>After 24 months</strong> (730 days) without contact, daily cleanup
+    deletes the registration even if no warning could be delivered.
+  </li>
+</ul>
+<p>We keep limited records without push tokens or credentials for 30 days:</p>
+<ul>
+  <li>
+    After deletion, the installation ID, revision and retirement time prevent a
+    delayed request from recreating the registration.
+  </li>
+  <li>
+    Request counts in ten-minute windows, keyed by a hash of the IP address or
+    installation ID, limit abuse. The 30 days start with the window.
+  </li>
+  <li>
+    Delivery records include the installation ID, zone, clock change, timing,
+    revision and outcome. We also record which zones were checked. These records
+    prevent duplicate sends and help identify missed reminders. The 30 days
+    start at the last update.
+  </li>
+</ul>
+<p>
+  Cleanup runs daily, so removal can take an extra day or longer if a run fails.
+  A delivery record also stays until its clock change has passed.
+</p>
+
+<h2 id="support">Diagnostics and this site</h2>
+<p>
+  We use Azure Application Insights for service health and errors, and reports
+  available through Google Play and App Store Connect for crashes. The app has
+  no third-party usage analytics or crash-reporting SDK.
+</p>
+<p>
+  <strong>Copy diagnostic summary</strong> writes to your clipboard only when
+  you ask. It includes app version, platform and OS version, Home Time Zone,
+  data pack and schema versions, freshness, notification permission and reminder
+  settings. Check the text before sharing. Anything you post in a GitHub issue
+  is public.
+</p>
+<p>
+  These pages use no tracking scripts or analytics cookies.
+  <a
+    href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+    >GitHub Pages</a
+  >
+  logs visitors’ IP addresses for security. See the
+  <a
+    href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+    >GitHub privacy statement</a
+  >.
+</p>
+
+<h2 id="contact">Privacy contact</h2>
+<p>
+  For a private question about your data or a deletion request, use the
+  developer contact on Daylight Saviour’s store listing.
+</p>
+<ul>
+  <li>
+    On Android, see
+    <a href="https://support.google.com/googleplay/answer/113418"
+      >App support in Google Play</a
+    >.
+  </li>
+  <li>
+    On iPhone, see
+    <a href="https://support.apple.com/en-au/102435"
+      >App Support in the App Store</a
+    >
+    under Ratings &amp; Reviews.
+  </li>
+</ul>
+<p>
+  Keep personal details out of public issues. Never send your credential or push
+  token.
+</p>

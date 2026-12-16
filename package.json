@@ -45,6 +45,8 @@
     "infra:validate": "npm run infra:build && npm run infra:test",
     "lint": "eslint .",
     "native:generate:android": "npm exec --workspace=@daylight-saviour/mobile -- expo prebuild --platform android --clean --no-install",
+    "site:build": "node scripts/build-site.mjs",
+    "site:check": "npm run site:build && node --test scripts/site.test.mjs",
     "start": "npm run start --workspace @daylight-saviour/mobile",
     "test": "npm run test:audit && npm run test:android-fcm-build-input && npm run test:release && npm run test:hosted-ios-benchmark && npm run test --workspace @daylight-saviour/contracts && npm run test --workspace @daylight-saviour/time-zone-data && npm run test --workspace @daylight-saviour/domain && npm run test --workspace @daylight-saviour/copy && npm run test --workspace @daylight-saviour/mobile -- --runInBand && npm run test --workspace @daylight-saviour/notifications",
     "test:audit": "node --test scripts/audit.test.mjs",

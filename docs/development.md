@@ -203,6 +203,30 @@ to native changes. `npm ci`, clean Expo prebuild, `gradlew clean`, native
 dependency changes, and changes to Expo, React Native, Gradle, Android Gradle
 Plugin, NDK, or CMake invalidate expensive build outputs.
 
+## Public website
+
+Edit the HTML in [site](../site). Run `npm run site:check` from the repository
+root to build `dist/site`, check the internal links and compare the destinations
+with [Settings](../apps/mobile/src/features/status/support-links.json).
+The build uses the domain workspace and the bundled Australian pack. It
+precomputes the Sydney weekends and regional comparisons. The homepage
+advances them on the visitor's device without contacting a service. Republish
+when the reviewed pack changes. Once dates run out, the homepage labels the
+last change as an example. The Expo web export is separate.
+
+Keep the project path and the `help/`, `privacy/` and `acknowledgements/`
+directories stable. The reading pages work without JavaScript. Check the
+homepage with both motion settings and the regional controls before release.
+
+With owner approval, set the repository’s **Pages** source to **GitHub Actions**
+and run [Publish public site](../.github/workflows/pages.yml) from reviewed
+`main`. This workflow publishes only the checked static files. A push or pull
+request cannot publish them. Check the homepage, methodology and reading pages
+on a phone and follow the links from Settings. Confirm the issue chooser and
+private vulnerability report links
+before store submission. To roll back, revert the change through review and
+publish the corrected `main` again.
+
 ## Store builds
 
 Under [ADR 0011](adr/0011-promote-tested-store-builds.md), build once per

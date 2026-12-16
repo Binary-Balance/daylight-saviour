@@ -22,6 +22,7 @@ app.
 - `apps/mobile/assets/images/notification-icon.png`: Android notification icon
 - `apps/mobile/assets/images/favicon.png`: web favicon
 - `apps/mobile/store/play-store-icon.png`: Google Play listing icon
+- `site/assets/dawn.webp` and `site/assets/morning.webp`: website illustrations
 
 ## Icon provenance
 

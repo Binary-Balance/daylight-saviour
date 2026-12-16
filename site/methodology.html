@@ -1,0 +1,46 @@
+<h2 id="rules">Where the rules come from</h2>
+<p>
+  Australian states and territories set their own rules for daylight saving.
+  Daylight Saviour is an independent guide from Binary Balance. It isn’t a
+  government service. For an official decision, check the authority where you
+  live.
+</p>
+<p>
+  We use the
+  <a href="https://www.iana.org/time-zones">IANA Time Zone Database</a>. It
+  records the time rules for places around the world. We turn the Australian
+  rules into a small file the app can read on your phone.
+</p>
+<h2 id="review">What gets checked</h2>
+<p>
+  When the database changes, we compare the new file with the previous one. We
+  check the dates, the local times on both sides of each change and the
+  difference from UTC. We review any differences before publishing an update.
+  That matters on Lord Howe Island, where the clock moves half an hour.
+</p>
+<p>
+  For example, on Sunday 4 April 2027 Sydney clocks go from 3 am to 2 am.
+  Brisbane stays on standard time. See the
+  <a href="https://www.nsw.gov.au/about-nsw/daylight-saving"
+    >NSW Government’s explanation</a
+  >
+  or inspect the
+  <a
+    href="https://github.com/Binary-Balance/daylight-saviour/tree/main/packages/time-zone-data"
+    >data and tests</a
+  >.
+</p>
+<h2 id="updates">How your phone knows</h2>
+<p>
+  The app comes with a copy of the rules and checks for updates online. Each
+  update carries a digital signature. The app checks that signature and the
+  contents of the file before using it. This confirms that the file came from us
+  and hasn’t changed since we signed it.
+</p>
+<h2 id="limits">What happens offline</h2>
+<p>
+  You can check your clocks offline while the data is valid. Every file has an
+  end date. After that date the app needs a verified update before it can show a
+  reliable answer. Open Settings to see how long your copy is valid or to check
+  for new data.
+</p>
