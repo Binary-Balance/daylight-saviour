@@ -7,48 +7,42 @@
 <p>
   Your phone suggests a Home Time Zone from its time settings. The app saves
   your choice, verified time-zone data, the last update check and which recent
-  clock changes you’ve acknowledged. A random value that varies the wording
-  stays on your phone. The Civil Time Report is calculated there too.
+  clock changes you’ve acknowledged.
 </p>
 <p>
   The app checks for signed time-zone updates when opened, periodically when you
-  return and when you ask. It requests the same Australian data for everyone
-  from Microsoft Azure. These requests can include the last file version and
-  modification date. They don’t need your chosen zone or reminder credentials.
-  Like any internet request, they expose an IP address to the host.
+  return to the app and when you ask. These requests can include the last file
+  version and modification date. Like any internet request, they expose an IP
+  address to the host.
 </p>
 
 <h2 id="registration">Optional reminders</h2>
 <p>
   If you enable Change Reminders, we use your phone’s notification permission
-  and register this installation with our service on Microsoft Azure. To send
-  reminders, update your preferences and protect the registration, the service
-  stores:
+  and register this installation with our service. To send reminders, update
+  your preferences and protect the registration, the service stores:
 </p>
 <ul>
+  <li>A random installation identifier.</li>
   <li>
-    A random installation identifier, a hash of its access credential and a
-    registration revision number.
-  </li>
-  <li>
-    A push token, your platform, Home Time Zone and one-week and one-day timing
+    A push token, your platform, Home Time Zone and one-week and one-day alert
     choices.
   </li>
   <li>When you registered and when the app last contacted the service.</li>
 </ul>
 <p>
-  The app uses Expo SecureStore to keep the registration and its credential in
-  protected device storage. Requests use HTTPS. Azure encrypts stored records.
-  Updates and deletion require the installation credential. Our reminder code
-  keeps push tokens and credentials out of its logs.
+  The app keeps the registration and its credential in protected device storage.
+  Requests use HTTPS. Our service encrypts stored records. Updates and deletion
+  require the installation credential. Our reminder code keeps push tokens and
+  credentials out of its logs.
 </p>
 
 <h2 id="delivery">Who delivers notifications</h2>
 <p>
   Google Firebase Cloud Messaging delivers Android notifications. Apple Push
-  Notification service delivers iPhone notifications. The provider receives a
+  Notification service delivers iPhone notifications. These services receive a
   push token and the reminder message, including clock-change details for your
-  selected zone. Notifications can appear on your lock screen.
+  selected zone.
 </p>
 <p>
   On Android, the
@@ -78,21 +72,21 @@
 <p class="note">
   <strong>Before uninstalling</strong>, open Change Reminders while online. Turn
   off both timings and confirm <strong>Disable and delete reminders</strong>. If
-  you see a deletion error, retry until the app confirms it.
+  you see a deletion error, check your network connection and follow the app’s
+  instructions to retry.
 </p>
 <p>
   If your phone has blocked notifications, use
   <strong>Open notification settings</strong>
   to allow them again so you can reach the timing switches. Blocking
   notifications or uninstalling alone does not tell the service to delete your
-  registration. A reinstalled iPhone app that finds the old registration in the
-  keychain tries once to delete it.
+  registration.
 </p>
 <p>
   A successful deletion removes the subscription, including the push token and
   credential hash. Enabling reminders again creates a new registration. We also
   remove the subscription if the provider reports the token as permanently
-  invalid. That response isn’t guaranteed after uninstalling.
+  invalid.
 </p>
 
 <h2 id="retention">How long records last</h2>
@@ -163,11 +157,24 @@
 <h2 id="contact">Privacy contact</h2>
 <p>
   For a private question about your data or a deletion request, use the
-  developer contact on Daylight Saviour’s store listing. In Google Play, open
-  the
-  <a href="https://support.google.com/googleplay/answer/113418"
-    >App support section</a
-  >. For an iPhone beta, use the developer contact in TestFlight. Keep personal
-  details out of public issues. Never send your credential or push token.
+  developer contact on Daylight Saviour’s store listing.
 </p>
-<p>Last updated 14 December 2026.</p>
+<ul>
+  <li>
+    On Android, see
+    <a href="https://support.google.com/googleplay/answer/113418"
+      >App support in Google Play</a
+    >.
+  </li>
+  <li>
+    On iPhone, see
+    <a href="https://support.apple.com/en-au/102435"
+      >App Support in the App Store</a
+    >
+    under Ratings &amp; Reviews.
+  </li>
+</ul>
+<p>
+  Keep personal details out of public issues. Never send your credential or push
+  token.
+</p>

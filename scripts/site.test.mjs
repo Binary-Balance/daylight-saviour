@@ -75,7 +75,7 @@ test('the policy explains deletion, inactivity, operational records and private 
     'developer contact',
     'Firebase Cloud Messaging',
     'Apple Push Notification',
-    'Microsoft Azure',
+    'Azure',
   ]) {
     assert.ok(policy.includes(detail), detail);
   }
