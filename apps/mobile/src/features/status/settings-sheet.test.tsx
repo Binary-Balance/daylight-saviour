@@ -127,7 +127,7 @@ describe('Support', () => {
   it('opens each public destination without attaching diagnostics', () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     openSettings();
-    const site = 'https://binary-balance.github.io/daylight-saviour';
+    const site = 'https://daylightsaviour.binarybalance.com.au';
     const repo = 'https://github.com/Binary-Balance/daylight-saviour';
     const links = {
       Help: site + '/help/',
@@ -156,7 +156,7 @@ describe('Support', () => {
     const message = await screen.findByRole('alert');
     expect(message.props.selectable).toBe(true);
     expect(message).toHaveTextContent(
-      /https:\/\/binary-balance\.github\.io\/daylight-saviour\/help\//,
+      /https:\/\/daylightsaviour\.binarybalance\.com\.au\/help\//,
     );
     expect(screen.queryByText(/private error/)).toBeNull();
     fireEvent.press(link);
