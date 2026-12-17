@@ -710,9 +710,13 @@ function eligibleLines(pool: SecondaryVariants, zoneId: string) {
 
 // Catalogue order keeps similar lines together, so the pool is put in a fixed
 // shuffled order. Stepping through it one opening at a time shows every line
-// once before any repeats.
+// once before any repeats. Each line is hashed once: hashing inside the
+// comparison made selection slow enough to time out the coverage run.
 function lineForOpening(lines: readonly string[], opening: number) {
-  const shuffled = [...lines].sort((a, b) => stableHash(a) - stableHash(b));
+  const shuffled = lines
+    .map((line) => ({ line, order: stableHash(line) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ line }) => line);
   return itemAt(shuffled, opening);
 }
 
