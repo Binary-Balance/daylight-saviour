@@ -54,7 +54,7 @@ Every message presents the fact first and a dry joke second. Humour targets civi
 
 Stable factual copy is paired with a large, reviewed catalogue of secondary lines. Eligible variants respond to status, Change Event direction, proximity, and respectful regional context. Selection changes with each opening of the app, shows every eligible line before repeating one, and uses a stricter catalogue for notifications. Time-zone logic never depends on copy selection.
 
-Secondary copy shows a new line each time the app is opened: on launch and on each return from the background. This holds in every phase, including around a Change Event. The line stays put while the app remains open. The app never advertises fresh content or asks the user to return.
+Secondary copy shows a new line each time the app is opened: on launch and on each return from the background. This holds in every phase, including around a Change Event. The line stays put while the app remains open, unless the status, phase or Home Time Zone changes. The app never advertises fresh content or asks the user to return.
 
 The catalogue holds at least 400 reviewed lines: at least 80 home-screen variants for each broad status, 15 for each Change Event phase and direction, 10 for each region, and at least 12 notification variants for each timing/direction combination. Copy is source-controlled and may be agent-drafted, but no runtime AI generates user-facing text.
 
