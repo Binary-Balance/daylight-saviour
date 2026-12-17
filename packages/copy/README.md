@@ -69,11 +69,18 @@ never passed to a rendered copy function.
 
 Secondary selection receives an opaque installation seed, Home Time Zone local
 date, canonical zone ID, Daylight Saving Status, Civil Time Report phase, and
-optional Change Event identity. Ordinary and no-event pools contain at least 30
-broad-status variants plus eligible regional supplements. Cycling by Home Time
-Zone date guarantees no repetition during 30 consecutive ordinary days while
-the eligible pool is unchanged. Event variants are eligible by proximity and
-direction and remain stable for an event phase.
+optional Change Event identity. The catalogue holds at least 400 lines: at
+least 80 for each broad status, 15 for each Change Event phase and direction,
+and 10 for each region. Ordinary and no-event pools add the eligible regional
+lines to the broad-status pool. Cycling by Home Time Zone date guarantees no
+repetition during 30 consecutive ordinary days while the eligible pool is
+unchanged. Event variants are eligible by proximity and direction and remain
+stable for an event phase.
+
+Each line states a fact first and must be true whenever its pool can show it.
+Lines that say the clocks move by an hour sit in a pool's `wholeHourLines`.
+Lord Howe Island moves its clocks 30 minutes, so it sees only `lines`, with
+lower minimums of 60 for each broad status and 8 for each Change Event pool.
 
 Mobile generates and stores the opaque seed locally. It is not derived from a
 device or account identifier, transmitted, logged, or included in diagnostics.

@@ -402,46 +402,38 @@ describe('Australian-English copy catalogue', () => {
     );
   });
 
-  it('contains 152 unique reviewed secondary variants at required counts', () => {
+  it('holds a unique secondary catalogue at the required counts and length', () => {
     const { catalogue } = australianEnglish.civilTimeReport.secondary;
-    const broadCounts = Object.fromEntries(
-      Object.entries(catalogue.broad).map(([name, variants]) => [
-        name,
-        Object.keys(variants).length,
-      ]),
-    );
-    assert.deepEqual(broadCounts, {
-      daylightSaving: 30,
-      noEvent: 30,
-      standardTime: 30,
-    });
+    const allLines = (pool) => [...pool.lines, ...pool.wholeHourLines];
+    const broadPools = Object.values(catalogue.broad);
+    const eventPools = Object.values(catalogue.event).flatMap(Object.values);
+    const regionalPools = Object.values(catalogue.regional);
 
-    const regionalCount = Object.values(catalogue.regional).reduce(
-      (total, variants) => total + Object.keys(variants).length,
-      0,
-    );
-    const eventCount = Object.values(catalogue.event).reduce(
-      (phaseTotal, directions) =>
-        phaseTotal +
-        Object.values(directions).reduce(
-          (directionTotal, variants) =>
-            directionTotal + Object.keys(variants).length,
-          0,
-        ),
-      0,
-    );
-    assert.equal(regionalCount, 30);
-    assert.equal(eventCount, 32);
+    // `lines` alone is what Lord Howe Island sees, so it has its own minimum.
+    for (const pool of broadPools) {
+      assert.equal(allLines(pool).length >= 80, true);
+      assert.equal(pool.lines.length >= 60, true);
+    }
+    for (const pool of eventPools) {
+      assert.equal(allLines(pool).length >= 15, true);
+      assert.equal(pool.lines.length >= 8, true);
+    }
+    for (const pool of regionalPools) {
+      assert.equal(pool.length >= 10, true);
+    }
 
-    const allLines = [
-      ...Object.values(catalogue.broad).flatMap(Object.values),
-      ...Object.values(catalogue.regional).flatMap(Object.values),
-      ...Object.values(catalogue.event).flatMap((directions) =>
-        Object.values(directions).flatMap(Object.values),
-      ),
+    const everyLine = [
+      ...broadPools.flatMap(allLines),
+      ...eventPools.flatMap(allLines),
+      ...regionalPools.flat(),
     ];
-    assert.equal(allLines.length, 152);
-    assert.equal(new Set(allLines).size, 152);
+    assert.equal(everyLine.length >= 400, true);
+    assert.equal(new Set(everyLine).size, everyLine.length);
+    // The line wraps under the status at the largest text size, so keep it short.
+    assert.deepEqual(
+      everyLine.filter((line) => line.length > 86),
+      [],
+    );
   });
 
   it('selects deterministically and avoids repetition across 30 ordinary days', () => {
@@ -449,7 +441,7 @@ describe('Australian-English copy catalogue', () => {
     assert.equal(select(ordinaryInput), select(structuredClone(ordinaryInput)));
     assert.equal(
       select(ordinaryInput),
-      'Standard hours remain current. The clock is not participating in seasonal theatre.',
+      'Australian states set their own clocks. The magpies fly straight through the lot.',
     );
 
     const thirtyDays = Array.from({ length: 30 }, (_, dayOffset) =>
@@ -460,41 +452,81 @@ describe('Australian-English copy catalogue', () => {
 
   it('applies regional eligibility and keeps event copy stable for its phase', () => {
     const { catalogue, select } = australianEnglish.civilTimeReport.secondary;
-    const lordHoweLine = select({
-      ...ordinaryInput,
-      localDate: localDate(7),
-      zoneId: 'Australia/Lord_Howe',
-    });
-    const lordHoweEligible = new Set([
-      ...Object.values(catalogue.broad.standardTime),
-      ...Object.values(catalogue.regional.lordHowe),
-    ]);
-    assert.equal(lordHoweEligible.has(lordHoweLine), true);
-    const lordHoweCycle = Array.from({ length: 36 }, (_, dayOffset) =>
-      select({
-        ...ordinaryInput,
-        localDate: localDate(dayOffset),
-        zoneId: 'Australia/Lord_Howe',
-      }),
+    const lordHoweEligible = [
+      ...catalogue.broad.standardTime.lines,
+      ...catalogue.regional.lordHowe,
+    ];
+    const lordHoweCycle = Array.from(
+      { length: lordHoweEligible.length },
+      (_, dayOffset) =>
+        select({
+          ...ordinaryInput,
+          localDate: localDate(dayOffset),
+          zoneId: 'Australia/Lord_Howe',
+        }),
     );
-    assert.equal(
-      Object.values(catalogue.regional.lordHowe).every((line) =>
-        lordHoweCycle.includes(line),
-      ),
-      true,
-    );
+    assert.deepEqual(lordHoweCycle.toSorted(), lordHoweEligible.toSorted());
 
     const eventInput = {
       ...ordinaryInput,
       phase: 'reminder-week',
     };
     const eventLine = select(eventInput);
+    const weekForward = catalogue.event['reminder-week']['Forward Change'];
     assert.equal(
-      Object.values(
-        catalogue.event['reminder-week']['Forward Change'],
-      ).includes(eventLine),
+      [...weekForward.lines, ...weekForward.wholeHourLines].includes(eventLine),
       true,
     );
     assert.equal(select({ ...eventInput, localDate: localDate(1) }), eventLine);
+  });
+
+  it('keeps lines about a whole hour away from Lord Howe Island', () => {
+    const { catalogue, select } = australianEnglish.civilTimeReport.secondary;
+    const wholeHourLines = new Set(
+      [
+        ...Object.values(catalogue.broad),
+        ...Object.values(catalogue.event).flatMap(Object.values),
+      ].flatMap((pool) => pool.wholeHourLines),
+    );
+    const linesShownIn = (zoneId) => [
+      ...['Daylight saving time applies', 'Standard time applies'].flatMap(
+        (status) =>
+          Array.from({ length: 120 }, (_, dayOffset) =>
+            select({
+              ...ordinaryInput,
+              localDate: localDate(dayOffset),
+              status,
+              zoneId,
+            }),
+          ),
+      ),
+      ...Object.keys(catalogue.event).flatMap((phase) =>
+        ['Backward Change', 'Forward Change'].flatMap((direction) =>
+          Array.from({ length: 120 }, (_, seed) =>
+            select({
+              ...ordinaryInput,
+              event: { ...ordinaryInput.event, direction },
+              installationSeed: `seed-${seed}`,
+              phase,
+              zoneId,
+            }),
+          ),
+        ),
+      ),
+    ];
+
+    assert.deepEqual(
+      linesShownIn('Australia/Lord_Howe').filter((line) =>
+        wholeHourLines.has(line),
+      ),
+      [],
+    );
+    // Everywhere else moves a whole hour and sees every one of them.
+    assert.deepEqual(
+      [...wholeHourLines].filter(
+        (line) => !linesShownIn('Australia/Sydney').includes(line),
+      ),
+      [],
+    );
   });
 });

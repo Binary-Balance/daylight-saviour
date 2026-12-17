@@ -94,353 +94,581 @@ function formatOffsetAmount(offsetDeltaSeconds: number) {
     : plural(absoluteMinutes, 'minute');
 }
 
-const daylightSavingVariants = Object.freeze({
-  amendmentActive:
-    'Daylight saving amendment active. The clock has accepted temporary terms.',
-  annualAdjustment:
-    'Annual adjustment in force. Civil time is operating under seasonal instructions.',
-  approvedExtension:
-    'Evening light extension approved. Morning light has lodged no comment.',
-  borrowedHour:
-    'One hour remains seasonally reassigned. The ledger knows where it went.',
-  clockAdvanced:
-    'The clock remains advanced. Temporal administration appears satisfied.',
-  daylightFiled:
-    'Extra evening daylight is on file. No further paperwork is required today.',
-  daylightInForce:
-    'Daylight saving remains in force. The clocks are following the published arrangement.',
-  daylightOnDuty:
-    'Daylight saving is on duty. Standard time is awaiting its next roster.',
-  eveningAllocation:
-    'Evening daylight allocation remains current. Sunrise has been advised.',
-  extendedHours:
-    'Seasonally extended daylight hours continue. The clock is keeping formal minutes.',
-  forwardOrder:
-    'Forward clock order remains active. All displayed facts are proceeding accordingly.',
-  hourOnLoan:
-    'One hour is still on seasonal loan. Repayment terms appear later in the record.',
-  laterLight:
-    'Later light remains scheduled. Civil time has stamped the arrangement current.',
-  officialAdvance:
-    'Official clock advance continues. The sun remains outside the reporting line.',
-  operationalDaylight:
-    'Seasonal daylight arrangement operational. The clock has nothing further to declare.',
-  paperworkCurrent:
-    'Daylight saving paperwork current. Civil time continues under amended hours.',
-  seasonalAuthority:
-    'Seasonal time authority applies. Watches and ovens should now agree.',
-  seasonalClock:
-    'Seasonal clock settings remain active. The record is unusually untroubled.',
-  seasonalDifference:
-    'The seasonal difference is active. Time continues despite the administrative flourish.',
-  seasonalDirective:
-    'Seasonal directive observed. The clock has moved and retained its dignity.',
-  seasonalOffset:
-    'Seasonal offset confirmed. Evening light has the later appointment.',
-  seasonalProvision:
-    'Seasonal provision remains applied. Standard time will return by separate notice.',
-  shiftedSchedule:
-    'Shifted schedule current. The clock is one administrative hour ahead.',
-  summerArrangement:
-    'Summer-time arrangement remains recorded. No daily intervention is needed.',
-  summerClock:
-    'Summer clock setting active. Civil time has adopted its warm-weather posture.',
-  temporaryAdvance:
-    'Temporary annual advance continues. The return date remains properly filed.',
-  timeAdjusted:
-    'Civil time is seasonally adjusted. Actual daylight declined to sign the form.',
-  timeInSummerDress:
-    'The clock remains in summer dress. Its standard uniform is safely stored.',
-  warmSeasonRule:
-    'Warm-season rule active. Time is complying with the local ordinance.',
-  workingAsAmended:
-    'Clock working as amended. The original hour remains available for later restoration.',
-});
+interface SecondaryVariants {
+  readonly lines: readonly string[];
+  // Lines that say the clocks move by an hour. Lord Howe Island moves its
+  // clocks 30 minutes, so it never sees them.
+  readonly wholeHourLines: readonly string[];
+}
 
-const standardTimeVariants = Object.freeze({
-  clocksUnamended:
-    'Clocks remain unamended. Civil time is using its standard filing arrangement.',
-  daylightUnshifted:
-    'Daylight is unshifted by seasonal rule. The clock may proceed normally.',
-  defaultArrangement:
-    'Default time arrangement applies. No seasonal annotation is currently attached.',
-  hourAccountedFor:
-    'Every hour is presently accounted for. The temporal ledger balances.',
-  noAdvance:
-    'No seasonal advance is active. The clock is keeping ordinary office hours.',
-  noAmendment:
-    'No clock amendment applies. Standard time remains sufficient for present purposes.',
-  noBorrowing:
-    'No hour is currently borrowed. Civil time has closed that facility.',
-  noSeasonalAdjustment:
-    'No seasonal adjustment is in force. The clocks have retained their baseline.',
-  ordinaryClock:
-    'Ordinary clock settings apply. Time has avoided unnecessary ceremony.',
-  originalHours:
-    'Original hours remain in service. Evening light has received no special allocation.',
-  paperworkDormant:
-    'Seasonal paperwork dormant. Standard time is handling the current shift.',
-  regularOffset:
-    'Regular offset confirmed. The clock has no seasonal addendum.',
-  standardAuthority:
-    'Standard time authority applies. All hours are appearing in their usual order.',
-  standardClock:
-    'Standard clock setting active. The record contains no temporary advance.',
-  standardCondition:
-    'Standard-time conditions continue. Temporal administration is quiet today.',
-  standardHours:
-    'Standard hours remain current. The clock is not participating in seasonal theatre.',
-  standardIssue:
-    'Standard issue time is in use. No special handling instructions apply.',
-  standardMeasure:
-    'Time is proceeding by standard measure. Nothing has been added for daylight.',
-  standardOperating:
-    'Standard time remains operational. The clock has returned all borrowed minutes.',
-  standardOrder:
-    'Standard order is in force. The hours are exactly where the record left them.',
-  standardPosture:
-    'The clock is in standard posture. Seasonal adjustments are presently inactive.',
-  standardProcedure:
-    'Standard procedure applies. Civil time requires no amendment this morning.',
-  standardRecord:
-    'Standard time is on record. Seasonal provisions are waiting offstage.',
-  standardSetting:
-    'Standard setting confirmed. The clock is declining optional complexity.',
-  timeAtBaseline:
-    'Civil time is at baseline. The seasonal machinery is parked.',
-  timeUnaltered:
-    'Time remains seasonally unaltered. The paperwork is pleasingly brief.',
-  usualHours: 'Usual hours apply. The clock has filed nothing exceptional.',
-  winterArrangement:
-    'Cool-season arrangement current. Standard time has resumed the desk.',
-  winterClock: 'Winter clock setting applies. The hour account is settled.',
-  workingAsStandard:
-    'Clock working as standard. No daylight-saving adjustment is currently recorded.',
-});
+function variants(
+  lines: string[],
+  wholeHourLines: string[] = [],
+): SecondaryVariants {
+  return Object.freeze({
+    lines: Object.freeze(lines),
+    wholeHourLines: Object.freeze(wholeHourLines),
+  });
+}
 
-const noEventVariants = Object.freeze({
-  calendarClear:
-    'The verified calendar contains no clock change. Civil time may remain seated.',
-  clockExcused:
-    'The clock is excused from seasonal adjustment. Its attendance record is complete.',
-  clockLeftAlone:
-    'No clock interference is scheduled. Common sense has entered the minutes.',
-  clockStable:
-    'Clock setting stable. No seasonal movement appears in the verified record.',
-  daylightUnregulated:
-    'Daylight remains outside clock administration. The schedule is clear.',
-  emptyAdjustmentQueue:
-    'Adjustment queue empty. The clock has no seasonal business pending.',
-  noAppointment:
-    'No Change Event appointment exists. The clock may keep its current plans.',
-  noChangeFiled:
-    'No clock adjustment is filed. Civil time may rest unbothered.',
-  noClockOrder:
-    'No clock movement order is present. The record is refreshingly uneventful.',
-  noEventPending:
-    'No Change Event is pending. Every listed hour keeps its place.',
-  noForwardOrBack:
-    'Neither forward nor backward movement is scheduled. The clock approves.',
-  noHourShuffle:
-    'No hour shuffle is recorded. Temporal administration has shown restraint.',
-  noIntervention:
-    'No seasonal intervention is planned. The time display can remain composed.',
-  noMovement:
-    'No clock movement appears ahead. Civil time continues without choreography.',
-  noSeasonalBusiness:
-    'No seasonal clock business is scheduled. The file can remain thin.',
-  noSeasonalDetour:
-    'No seasonal detour is recorded. Time is taking the direct route.',
-  noSwitch:
-    'No seasonal switch is listed. The clock remains on one set of instructions.',
-  nothingToAdjust:
-    'Nothing is scheduled for adjustment. The hour retains secure tenure.',
-  offsetSteady:
-    'The verified offset remains steady. No clock amendment is waiting.',
-  paperworkEmpty:
-    'Seasonal paperwork empty. The clock has escaped additional duties.',
-  recordQuiet:
-    'Change Event record quiet. Time is proceeding without a special notice.',
-  scheduleUndisturbed:
-    'Schedule undisturbed. No seasonal clock order has been issued.',
-  stableByRule:
-    'Stable by verified rule. The clock is spared an annual performance.',
-  steadyHours: 'Hours remain steady. No seasonal reassignment is on the books.',
-  timeUnmoved:
-    'Civil time remains unmoved. The adjustment machinery has no work order.',
-  transitionAbsent:
-    'No transition is present in verified data. The clock stays put.',
-  unalteredCalendar:
-    'Calendar verified and unaltered. No hour is due to disappear or repeat.',
-  uncomplicatedTime:
-    'Time remains uncomplicated. The verified schedule contains no clock change.',
-  unchangedAhead:
-    'No change lies ahead in verified data. The current offset keeps the role.',
-  verifiedStillness:
-    'Verified stillness continues. The clock has no seasonal forms to process.',
-});
+const daylightSavingVariants = variants(
+  [
+    'Daylight saving is on. No daylight has actually been saved.',
+    'Daylight saving is on. Somewhere, a sundial is quietly being right.',
+    'Daylight saving is on. The car clock is now wrong until someone finds the manual.',
+    'Daylight saving is on. Humanity continues its bold experiment in lying to clocks.',
+    'Daylight saving is on. The clock is going along with it, for now.',
+    'Daylight saving is on. The amount of daylight remains exactly what it was.',
+    'Daylight saving is on. The oven clock is holding out, as a matter of principle.',
+    'Daylight saving is on. The universe, for its part, has not noticed.',
+    'Daylight saving is on. It is the same day, worn slightly to the left.',
+    "Daylight saving is on. The savings have yet to appear in anyone's account.",
+    'Daylight saving is on. The dog has been briefed and remains unconvinced.',
+    'Daylight saving is on. The clocks are pretending. Please play along.',
+    'Daylight saving is on. The Earth continues to spin at the usual rate.',
+    'Daylight saving is on. Nobody has found where the saved daylight is kept.',
+    'Daylight saving is on. The microwave has not been told and is happier for it.',
+    'Daylight saving is on. The clock is ahead of itself and knows it.',
+    'Daylight saving is on. The sun rises when it likes. It always has.',
+    'Daylight saving is on. The blanket was cut at one end and sewn onto the other.',
+    'Daylight saving is on. The cat was never on any clock to begin with.',
+    'Daylight saving is on. The clock has stopped asking why.',
+    'Daylight saving is on. Noon and the sun are no longer on speaking terms.',
+    'Daylight saving is on. We changed the numbers and called it sunshine.',
+    'Daylight saving is on. The wall clock in the spare room objects in silence.',
+    'Daylight saving is on. The clock is correct. The clock is also embarrassed.',
+    'Daylight saving is on. The tide has ignored the change entirely.',
+    'Daylight saving is on. The clocks moved. The daylight stayed where it was.',
+    'Daylight saving is on. The rooster is still using the old system.',
+    'Daylight saving is on. The clock is doing its best with what it was told.',
+    'Daylight saving is on. The stars remain unaffected. Enquiries were made.',
+    'Daylight saving is on. Time has been rearranged, not improved.',
+    "Daylight saving is on. Your phone changed itself. It didn't ask either.",
+    'Daylight saving is on. Please do not ask the clock how it feels.',
+    'Daylight saving is on. The shadows have not been updated.',
+    'Daylight saving is on. A committee moved the clocks. The sun abstained.',
+    'Daylight saving is on. Every clock in the house now has its own opinion.',
+    'Daylight saving is on. The clock was told this is temporary. It has heard that before.',
+    'Daylight saving is on. Daylight itself could not be reached for comment.',
+    'Daylight saving is on. The day is as long as the planet says, not the clock.',
+    'Daylight saving is on. The chooks have declined to take part.',
+    'Daylight saving is on. The clocks agreed to it. The clocks had no choice.',
+    'Daylight saving is on. The sun now peaks after midday. It was not asked.',
+    'Daylight saving is on. Evenings are brighter. Mornings are paying for it.',
+    'Daylight saving is on. The bedside clock is still loyal to the old time.',
+    'Daylight saving is on. The clocks are in costume until further notice.',
+    'Daylight saving is on. This is a clock arrangement. The sky is not involved.',
+    'Daylight saving is on. The idea is over a century old and still on trial.',
+    'Daylight saving is on. The kookaburras are keeping the original timetable.',
+    'Daylight saving is on. Morning has been moved without its consent.',
+    'Daylight saving is on. The watch you never wear is wrong in a new way.',
+    'Daylight saving is on. The sun set when it pleased and declined to comment.',
+    'Daylight saving is on. Reality is unchanged. Only the labels moved.',
+    'Daylight saving is on. The clock in the hallway heard and chose not to act.',
+    'Daylight saving is on. The garden has not adjusted its plans.',
+    'Daylight saving is on. It will be explained to you again next year.',
+    'Daylight saving is on. The curtains are fading at the usual rate.',
+    'Daylight saving is on. The clock says so, and the clock is under instruction.',
+    'Daylight saving is on. Somewhere, a grandfather clock is being stubborn about it.',
+    'Daylight saving is on. The magpies were not informed and would not have cared.',
+    'Daylight saving is on. Sunrise is late by the clock and on time by the sun.',
+    'Daylight saving is on. The baby is still on the old schedule.',
+    "Daylight saving is on. Light is arriving on the sun's schedule, as usual.",
+    'Daylight saving is on. The daylight is being saved for what, nobody has said.',
+    'Daylight saving is on. The cows are milking to the old timetable.',
+    'Daylight saving is on. The sundial in the garden is a conscientious objector.',
+    'Daylight saving is on. The time shown is correct, by decree.',
+    'Daylight saving is on. Time is the same length. It just starts in a different spot.',
+    'Daylight saving is on. The birds start when they start.',
+    'Daylight saving is on. The stove clock is one button from right and will stay so.',
+  ],
+  [
+    'Clocks are an hour ahead. The sun was not consulted and has not changed its plans.',
+    'Daylight saving is on. The clock is an hour ahead and would rather not discuss it.',
+    'Clocks are an hour ahead. That hour is on loan. Nobody remembers lending it.',
+    'Clocks are an hour ahead. Ahead of what, exactly, is a fair question.',
+    'Clocks are an hour ahead. The oven is an hour behind. Together they average out.',
+    'Clocks are an hour ahead. The hour itself was not asked.',
+    'Clocks are an hour ahead. One hour is missing. It is believed to be safe.',
+    'Clocks are an hour ahead. Nothing has arrived an hour sooner as a result.',
+    'Daylight saving is on. One hour is away until further notice.',
+    'Daylight saving is on. The borrowed hour is not earning interest.',
+    'Clocks are an hour ahead. An hour of morning has been relabelled as evening.',
+    'Clocks are an hour ahead. The sundial is holding the line.',
+    'Clocks are an hour ahead. Somewhere, an hour is wondering what it did wrong.',
+    'Clocks are an hour ahead. The hour will be returned in roughly the same condition.',
+    'Clocks are an hour ahead. We are all agreeing to this together, for some reason.',
+    'Clocks are an hour ahead. It is later than the sun thinks.',
+    'Clocks are an hour ahead. The car is an hour behind and intends to stay there.',
+    'Daylight saving is on. An hour was moved out of the morning. The morning noticed.',
+    'Clocks are an hour ahead. The future, but only slightly, and only on the clock.',
+    'Daylight saving is on. Every clock is an hour ahead, except the one on the oven.',
+    'Clocks are an hour ahead. The sun remains exactly where it was.',
+  ],
+);
+
+const standardTimeVariants = variants(
+  [
+    'Standard time applies. This is the time. The other one is a hobby.',
+    'Standard time applies. The clock is finally allowed to be itself.',
+    'Standard time applies. Noon is, give or take, where the sun left it.',
+    'Standard time applies. The oven clock is right again, through no effort of its own.',
+    'Standard time applies. No daylight is being saved. None was last time either.',
+    'Standard time applies. The clocks are telling the truth, more or less.',
+    'Standard time applies. The sundial and the clock are back on speaking terms.',
+    'Standard time applies. This is the clock in its natural habitat.',
+    'Standard time applies. The car clock is correct again. It never doubted itself.',
+    'Standard time applies. Enjoy it. Someone is already planning to move the clocks.',
+    'Standard time applies. The microwave feels vindicated.',
+    'Standard time applies. The sun and the clock have reached a fragile peace.',
+    'Standard time applies. Nothing has been borrowed. Nothing is owed.',
+    'Standard time applies. Time as originally intended, within reason.',
+    'Standard time applies. The clocks are plain, unseasoned and correct.',
+    'Standard time applies. The dog approves, for reasons of dinner.',
+    'Standard time applies. The clock has nothing to hide.',
+    'Standard time applies. The chooks never left it.',
+    'Standard time applies. The clock is relaxed. Do not mention what comes next.',
+    'Standard time applies. The clock is wearing its own clothes again.',
+    "Standard time applies. It's the factory setting for a reason.",
+    'Standard time applies. The universe has gone back to not noticing us.',
+    'Standard time applies. Every clock in the house agrees, briefly.',
+    'Standard time applies. The wall clock in the spare room was right all along.',
+    'Standard time applies. A rare outbreak of leaving things alone.',
+    'Standard time applies. The stubborn clocks have won this round.',
+    'Standard time applies. No hours were harmed in the making of this time.',
+    'Standard time applies. The clocks are resting between performances.',
+    'Standard time applies. Shadows and clocks are in broad agreement.',
+    'Standard time applies. This is what the clock does when left alone.',
+    'Standard time applies. The daylight has been released back into the wild.',
+    'Standard time applies. The experiment is paused. Results remain inconclusive.',
+    'Standard time applies. The clock has put the costume away.',
+    'Standard time applies. The planet is turning at the standard rate too.',
+    'Standard time applies. Midday is close to the middle of the day. Radical.',
+    'Standard time applies. The clock and the sky are telling the same story.',
+    'Standard time applies. The birds had it right the whole time.',
+    'Standard time applies. The clock is content. It will not last.',
+    'Standard time applies. The clock asks that you remember it like this.',
+    'Standard time applies. Your phone is not planning anything. Yet.',
+    'Standard time applies. The oven and the phone agree. Savour it.',
+    'Standard time applies. Greenwich would recognise it, with some arithmetic.',
+    'Standard time applies. It is ordinary time, and ordinary is underrated.',
+    'Standard time applies. Nothing clever is being done to the clocks.',
+    'Standard time applies. The clocks are unsupervised and behaving well.',
+    'Standard time applies. Time is passing at one second per second.',
+    'Standard time applies. The blanket is back to its original length.',
+    'Standard time applies. The grandfather clock says it told you so.',
+    'Standard time applies. The cat remains unbothered, as before.',
+    'Standard time applies. The sundial would like its apology now.',
+    'Standard time applies. A good, honest time with no moving parts.',
+    'Standard time applies. The clock has been returned to its upright position.',
+    'Standard time applies. The mornings have their light back.',
+    'Standard time applies. This is the control group.',
+    'Standard time applies. The clocks are in their natural state. Do not startle them.',
+    'Standard time applies. Nothing to see here, which is the point.',
+    'Standard time applies. The stars were on it the whole time.',
+    'Standard time applies. Time, the way the planet makes it.',
+    'Standard time applies. The clock is being honest. It finds this restful.',
+    'Standard time applies. Calm has broken out among the clocks.',
+    'Standard time applies. The daylight is unsaved and seems fine.',
+    'Standard time applies. Nobody is saving anything. The daylight carries on.',
+    'Standard time applies. The magpies see no reason to change it.',
+    'Standard time applies. The time is the time. No tricks.',
+    'Standard time applies. The clock is taking this chance to recover.',
+    'Standard time applies. Sunrise and the alarm clock are on better terms.',
+    'Standard time applies. The clock you never changed is having its moment.',
+    'Standard time applies. The clocks are off duty from pretending.',
+    'Standard time applies. The evenings gave the light back to the mornings.',
+    'Standard time applies. All twenty-four hours are present and accounted for.',
+    'Standard time applies. The tide never changed, but it is glad you are back.',
+    'Standard time applies. The original and, some say, the best.',
+  ],
+  [
+    'Standard time applies. The missing hour is back from wherever hours go.',
+    'Standard time applies. Every hour is back in its original position.',
+    'Standard time applies. The hour that went missing has not said where it was.',
+    'Standard time applies. No hour is on loan. Count them if you like.',
+    'Standard time applies. The clocks are not an hour ahead of anything.',
+    'Standard time applies. The hour is back where it belongs, and so is the sun.',
+    'Standard time applies. The stolen hour has been recovered. No arrests were made.',
+    'Standard time applies. Nobody is an hour ahead of themselves.',
+    'Standard time applies. The clocks owe nobody an hour.',
+    'Standard time applies. That hour of evening light is a morning hour again.',
+    'Standard time applies. The loaned hour is home and not talking about it.',
+    'Standard time applies. The car clock waited out the hour and was proven right.',
+  ],
+);
+
+const noEventVariants = variants([
+  'No clock change is scheduled. The hours here are free-range.',
+  'No clock change is scheduled. The clock would like that in writing.',
+  'No clock change is scheduled. Time will simply pass, as it did for millennia.',
+  'No clock change is scheduled. The chooks may carry on as they were.',
+  'No clock change is scheduled. The clocks have been spared. No reason was given.',
+  'No clock change is scheduled. The oven clock is safe.',
+  'No clock change is scheduled. Nothing will happen, right on time.',
+  'No clock change is scheduled. The sun and the clock remain on good terms.',
+  'No clock change is scheduled. Please enjoy this uninterrupted time.',
+  'No clock change is scheduled. The clock is free to make its own plans.',
+  'No clock change is scheduled. The car clock can stand down.',
+  'No clock change is scheduled. Time is being left to get on with it.',
+  'No clock change is scheduled. The clock is thrilled, in its quiet way.',
+  'No clock change is scheduled. The microwave will remain correct by accident.',
+  'No clock change is scheduled. Your phone has nothing to do behind your back.',
+  'No clock change is scheduled. The universe carries on, relieved.',
+  "No clock change is scheduled. The dog's dinner is not under threat.",
+  'No clock change is scheduled. The sundial sends its regards.',
+  'No clock change is scheduled. This app has very little to do. It is at peace.',
+  'No clock change is scheduled. You may stop checking. The answer will be the same.',
+  'No clock change is scheduled. Every hour will occur once, in order.',
+  'No clock change is scheduled. No hour will be skipped, repeated or misplaced.',
+  'No clock change is scheduled. The daylight is fending for itself.',
+  'No clock change is scheduled. The daylight is unsaved and thriving.',
+  'No clock change is scheduled. The clocks are not going anywhere.',
+  'No clock change is scheduled. The clock has checked twice and is cautiously pleased.',
+  'No clock change is scheduled. It is the same time it would have been anyway.',
+  'No clock change is scheduled. A small victory for leaving things alone.',
+  'No clock change is scheduled. The time is simply the time.',
+  'No clock change is scheduled. The tide, the sun and the clock are in agreement.',
+  'No clock change is scheduled. The rooster continues without correction.',
+  'No clock change is scheduled. The cat expected nothing less.',
+  'No clock change is scheduled. The clock can finally unclench.',
+  "No clock change is scheduled. There is nothing to remember. You're doing it right.",
+  'No clock change is scheduled. Somewhere, someone is resetting an oven. Not you.',
+  'No clock change is scheduled. The grandfather clock may rest easy.',
+  'No clock change is scheduled. The watch you never wear will stay right.',
+  'No clock change is scheduled. The clocks are a settled matter.',
+  'No clock change is scheduled. Time is continuous. Novel, we know.',
+  'No clock change is scheduled. The minutes are following each other nicely.',
+  'No clock change is scheduled. Midnight will arrive once per night.',
+  "No clock change is scheduled. The clock's diary is gloriously empty.",
+  'No clock change is scheduled. The birds were never going to change anyway.',
+  'No clock change is scheduled. The kookaburras had no plans to take part.',
+  'No clock change is scheduled. Sunrise and sunset are a matter for the planet.',
+  'No clock change is scheduled. The planet is handling the daylight itself.',
+  'No clock change is scheduled. Daylight will be supplied by the sun, as is traditional.',
+  'No clock change is scheduled. The stove, the car and the phone can all relax.',
+  'No clock change is scheduled. The clock on the wall can stay on the wall.',
+  'No clock change is scheduled. No ladder is required.',
+  'No clock change is scheduled. The instruction manual can stay lost.',
+  'No clock change is scheduled. The clock regards this as the correct amount of change.',
+  'No clock change is scheduled. The clocks remain unbothered, and so may you.',
+  'No clock change is scheduled. A reminder would have nothing to say.',
+  'No clock change is scheduled. Time marches on, in a straight line for once.',
+  'No clock change is scheduled. The hours are staying exactly where they were put.',
+  'No clock change is scheduled. No hour is in any danger.',
+  'No clock change is scheduled. The clock is living its best life.',
+  'No clock change is scheduled. The clock thanks you for your concern.',
+  'No clock change is scheduled. The blanket remains uncut.',
+  'No clock change is scheduled. The cows have been informed and kept chewing.',
+  'No clock change is scheduled. This is the whole announcement.',
+  'No clock change is scheduled. We looked. Thoroughly. Twice.',
+  'No clock change is scheduled. The clocks continue, unimproved and correct.',
+  'No clock change is scheduled. Nothing is being saved, and nothing is being lost.',
+  'No clock change is scheduled. The time you had is the time you get.',
+  'No clock change is scheduled. The second hand goes round. That is all the movement.',
+  'No clock change is scheduled. The calendar and the clock have nothing to argue about.',
+  'No clock change is scheduled. Somewhere, a committee is disappointed.',
+  'No clock change is scheduled. The clock has been left out of it.',
+  'No clock change is scheduled. Boring, in the best possible way.',
+  'No clock change is scheduled. Time continues at the usual speed.',
+  'No clock change is scheduled. The sun does the lighting. The clock does the counting.',
+  "No clock change is scheduled. Dawn will turn up when it's ready.",
+  'No clock change is scheduled. The galah on the wire is not waiting for one either.',
+  'No clock change is scheduled. The clock would do a little dance if it had legs.',
+  'No clock change is scheduled. No assembly required.',
+  'No clock change is scheduled. The shadows are where the clock expects them.',
+  'No clock change is scheduled. The clock is not bracing for anything.',
+  'No clock change is scheduled. The stars have asked to be left out of it as well.',
+  'No clock change is scheduled. The clock will keep doing the one thing it is good at.',
+  'No clock change is scheduled. Nobody will ask you what the time really is.',
+]);
 
 const regionalVariants = Object.freeze({
-  antarctic: Object.freeze({
-    fieldOffice:
-      'Antarctic clock record current. The field office has enough weather already.',
-    frozenFile:
-      'The polar time file is in order. No extra drama has been requisitioned.',
-    iceLedger:
-      'Station clock ledger balanced. The ice remains outside administrative control.',
-    polarDesk:
-      'Polar civil-time desk reporting. The clock has completed its cold review.',
-    stationRecord:
-      'Station time record verified. Latitude has not simplified the paperwork.',
-    southernFile:
-      'Southernmost time file current. The clock remains professionally composed.',
-  }),
-  indianOcean: Object.freeze({
-    islandDesk:
-      'Indian Ocean time desk reporting. The clock is current and the horizon unconcerned.',
-    islandFile:
-      'Island clock file verified. Distance has not excused the paperwork.',
-    offshoreLedger:
-      'Offshore time ledger current. The hour remains properly accounted for.',
-    oceanOffice:
-      'Ocean territory office confirms the time. The tide filed separately.',
-    remoteRecord:
-      'Remote-island record in order. The clock has reached the same conclusion.',
-    territoryTime:
-      'Territory time confirmed. The surrounding ocean declined an adjustment form.',
-  }),
-  lordHowe: Object.freeze({
-    halfHourAttention:
-      'Lord Howe timing noted. Even half an hour receives full administrative attention.',
-    islandPrecision:
-      'Island clock precision confirmed. Thirty minutes is not being rounded away.',
-    localDifference:
-      'Local time difference recorded exactly. The half-hour has retained counsel.',
-    measuredChange:
-      'Lord Howe clock record current. Fractional hours remain first-class facts.',
-    preciseLedger:
-      'Half-hour ledger balanced. Civil time has resisted convenient approximation.',
-    thirtyMinuteFile:
-      'Thirty-minute rule filed in full. The clock accepts no coarse summaries.',
-  }),
-  mainland: Object.freeze({
-    broadOffice:
-      'Mainland time office reporting. Local rules remain attached to the correct region.',
-    jurisdictionFiled:
-      'Regional jurisdiction recorded. The clock is not guessing from longitude.',
-    localRule:
-      'Local rule confirmed. Neighbouring clocks may have filed different instructions.',
-    regionalDesk:
-      'Regional time desk current. State borders remain surprisingly relevant to clocks.',
-    regionalRecord:
-      'Mainland regional record verified. Offset alone was not asked to name the place.',
-    stateFile:
-      'State and regional file in order. Civil time remains locally administered.',
-  }),
-  pacific: Object.freeze({
-    islandAuthority:
-      'Pacific island time authority confirmed. The clock has its own regional brief.',
-    islandRecord:
-      'Island time record current. Mainland assumptions were left on shore.',
-    localHorizon:
-      'Pacific horizon noted. The local clock still follows its own verified rule.',
-    offshoreOffice:
-      'Offshore clock office reporting. The regional file remains distinct.',
-    pacificDesk:
-      'Pacific time desk current. The date line has not been invited to improvise.',
-    territoryFile:
-      'Territory clock file verified. Geography appears before offset in this record.',
-  }),
+  antarctic: Object.freeze([
+    'This far south, the sun keeps odd hours. The clock just counts.',
+    'The clock is set for the far south. The penguins have never asked the time.',
+    'Far-southern time applies. The penguins run to a different schedule.',
+    'The clock works this far south. The daylight does whatever it wants.',
+    'Far-southern clocks keep steady time. The weather makes every other decision.',
+    'The far south keeps clock time. The seals keep seal time.',
+    'Clocks this far south still tick. The daylight has its own arrangements.',
+    'Time is kept this far south too. The penguins are unimpressed, as with most things.',
+    "The clock this far south is accurate. The sun's attendance is patchy.",
+    'Far-southern time applies. The cold does not observe any time zone.',
+    'The far south has clocks too. The seals sleep through all of them.',
+  ]),
+  indianOcean: Object.freeze([
+    'Indian Ocean island time applies. The tide keeps its own, older schedule.',
+    'The clock is set for the Indian Ocean. The ocean has not noticed.',
+    'Island time applies. The crabs cross when they are ready.',
+    'Indian Ocean time applies. The mainland is a long way off and can keep its opinions.',
+    'Island time applies. The clock is correct and the hammock is unaware.',
+    'The clock is right for the island. The tide comes in when it likes.',
+    'Indian Ocean time applies. The fish were never told there was a clock.',
+    'Island time applies. The sun rises out of the sea on its own authority.',
+    'Island time applies. The coconuts fall on no particular schedule.',
+    'Indian Ocean time applies. The seabirds are running their own timetable.',
+    "Island time applies. The clock does the counting so the ocean doesn't have to.",
+  ]),
+  lordHowe: Object.freeze([
+    'Lord Howe Island changes by 30 minutes. Daylight saving, but only half meant.',
+    'Lord Howe Island moves its clocks half an hour. A compromise with the sun.',
+    'Lord Howe Island changes by 30 minutes. Enough to notice, not enough to argue.',
+    'Lord Howe Island shifts by half an hour. The other half was left alone on principle.',
+    'Lord Howe Island moves 30 minutes, not sixty. The clocks appreciate the restraint.',
+    'Lord Howe Island changes by half an hour. Half the fuss, in theory.',
+    'Lord Howe Island moves its clocks 30 minutes. A forgotten oven is only half wrong.',
+    'Lord Howe Island shifts by 30 minutes. The sun was half consulted.',
+    'Lord Howe Island changes by 30 minutes. Half a fib is, arguably, an improvement.',
+    'Lord Howe Island changes by 30 minutes. A half measure, measured exactly.',
+    "Lord Howe Island shifts half an hour. The dog's dinner is only slightly confusing.",
+  ]),
+  mainland: Object.freeze([
+    'Clock rules mostly stop at the state border. The sun has never checked for one.',
+    'Australia sets its clocks state by state. The sun treats it as one large place.',
+    'Each state and territory picks its own clock rules. The continent puts up with it.',
+    'Daylight saving is decided state by state. The daylight crosses borders freely.',
+    'Australia has no single clock rule. The clocks have learned not to compare notes.',
+    'Clock rules differ across Australia. A long enough drive changes the time twice.',
+    'Australian states set their own clocks. The magpies fly straight through the lot.',
+    'The time in Australia depends on which state you ask. The sun gives one answer.',
+    'Australian states disagree about daylight saving. The clocks stay out of it.',
+    'Australia keeps several times at once. None of them match the oven.',
+    'Clock rules change at some Australian borders. The kangaroos do not adjust.',
+  ]),
+  // Norfolk Island is the only supported Pacific zone, so these lines name it.
+  pacific: Object.freeze([
+    'Norfolk Island time applies. The pines were here before the clocks, and it shows.',
+    'Norfolk Island time applies. The Pacific has not adjusted anything.',
+    'Norfolk Island time applies. The mainland is a long way off, and so are its clocks.',
+    'The clock is set for Norfolk Island. The ocean makes its own arrangements.',
+    'Norfolk Island keeps its own time. The tide never asked what it was.',
+    'Norfolk Island time applies. The sun gets here before it reaches the mainland.',
+    'Norfolk Island time applies. The seabirds keep to a different roster.',
+    'Norfolk Island time applies. The clock is correct. The pines are unmoved.',
+    'Norfolk Island time applies. The cows have right of way and are in no hurry.',
+    'Norfolk Island keeps its own clock. The date line is close, but not that close.',
+    'Norfolk Island time applies. The horizon is the same in every direction.',
+  ]),
 });
 
 const eventVariants = Object.freeze({
   aftermath: Object.freeze({
-    'Backward Change': Object.freeze({
-      amendmentApplied:
-        'Backward Change applied. The repeated hour has completed its second appearance.',
-      clockRestored:
-        'Clock restored by one adjustment. Standard time has resumed the file.',
-      eventRecorded:
-        'Backward Change recorded. The clock has returned the borrowed interval.',
-      repeatedHourFiled:
-        'Repeated hour filed and complete. Civil time is using the new offset now.',
-    }),
-    'Forward Change': Object.freeze({
-      amendmentApplied:
-        'Forward Change applied. The skipped interval is now a matter of record.',
-      clockAdvanced:
-        'Clock advanced as scheduled. The new civil time is already in force.',
-      eventRecorded:
-        'Forward Change recorded. The missing hour has been administratively resolved.',
-      skippedHourFiled:
-        'Skipped hour filed and complete. Civil time is using the new offset now.',
-    }),
+    'Backward Change': variants(
+      [
+        'Clocks went back. The oven clock is right again and insufferable about it.',
+        'Clocks went back. The clock is itself again and a little emotional.',
+        'Daylight saving has ended. The daylight came through it without a scratch.',
+        'Clocks went back. The car clock was right to wait.',
+        'Clocks went back. Your phone handled it. The microwave was already there.',
+        'Clocks went back. The dog is now early for everything.',
+        'Daylight saving has ended. The sundial accepts your apology.',
+        'Clocks went back. The sun did not notice this one either.',
+        'Daylight saving has ended. Nobody has reported what was saved.',
+        'Clocks went back. The clocks have stopped pretending. It suits them.',
+        'Clocks went back. The stubborn clocks are having their moment.',
+        'Daylight saving has ended. Mornings have their light back, no questions asked.',
+        'Clocks went back. The chooks did not notice anything had been wrong.',
+      ],
+      [
+        'Clocks went back. The hour has been returned, slightly used.',
+        'Clocks went back. One hour happened twice. Nobody is sure which one counted.',
+        'Clocks went back. The borrowed hour is home. It does not want to talk about it.',
+        'Clocks went back. You were given an hour. Do not ask where it has been.',
+        'Clocks went back. The hour came back. It looks the same, more or less.',
+        'Clocks went back. One hour ran twice. The second showing was much the same.',
+        'Clocks went back. The missing hour has been found, right where it was left.',
+      ],
+    ),
+    'Forward Change': variants(
+      [
+        'Clocks went forward. The dog still wants dinner at the old time.',
+        'Clocks went forward. The oven clock did not.',
+        'Clocks went forward. The sun did not. Somebody should tell it.',
+        'Clocks went forward. The clock is fine. It just needs a minute.',
+        'Clocks went forward. Your phone did it by itself and wants no thanks.',
+        'Clocks went forward. The car clock begins its long wait.',
+        'Daylight saving has started. The daylight is the same. The clock is different.',
+        'Clocks went forward. The clock on the wall is still waiting for the ladder.',
+        'Daylight saving has started. The sundial is not speaking to anyone.',
+        'Clocks went forward. The chooks were not consulted and did not move.',
+        'Daylight saving has started. The saving part will be along any moment.',
+        'Clocks went forward. The clock has done what was asked and feels strange.',
+        'Clocks went forward. Half the clocks in the house have yet to hear.',
+        'Daylight saving has started. The universe continues to not care.',
+      ],
+      [
+        'Clocks went forward. One hour did not happen. Please do not go looking for it.',
+        'Clocks went forward. An hour is gone. It will be back when the clocks are.',
+        'Clocks went forward. The missing hour left no forwarding address.',
+        'Clocks went forward. One hour was skipped. It is said to be taking it well.',
+        'Clocks went forward. The oven is now an hour behind and proud of it.',
+        'Clocks went forward. An hour of morning light now works evenings.',
+        'Clocks went forward. Somewhere, a skipped hour is wondering what happened.',
+        'Clocks went forward. You did not lose an hour. It was taken.',
+      ],
+    ),
   }),
   approaching: Object.freeze({
-    'Backward Change': Object.freeze({
-      backwardApproaching:
-        'Backward Change approaching. The repeated hour is preparing an encore.',
-      returnScheduled:
-        'Clock return scheduled. Civil time has located the earlier setting.',
-      standardTimeDue:
-        'Standard time is approaching. The seasonal hour is nearing repayment.',
-      transitionFiled:
-        'Backward transition filed. The clock will revisit one interval.',
-    }),
-    'Forward Change': Object.freeze({
-      daylightApproaching:
-        'Daylight saving is approaching. The clock has received advance instructions.',
-      forwardApproaching:
-        'Forward Change approaching. One local interval will be omitted by rule.',
-      seasonalAdvanceDue:
-        'Seasonal advance due soon. The hour ledger is preparing a gap.',
-      transitionFiled:
-        'Forward transition filed. The clock will proceed directly to the later time.',
-    }),
+    'Backward Change': variants(
+      [
+        'Clocks go back soon. Your phone will handle it. The microwave will need a word.',
+        'Clocks go back soon. The clock is trying not to look too pleased.',
+        'Daylight saving ends soon. The sun will not notice that either.',
+        'Clocks go back soon. The oven clock is about to be right again by doing nothing.',
+        "Clocks go back soon. The car clock's patience is about to pay off.",
+        'Daylight saving ends soon. Whatever daylight was saved, nobody can find it.',
+        'Clocks go back soon. The sundial is preparing to accept apologies.',
+        'Daylight saving ends soon. The experiment will resume next time, unchanged.',
+        'Clocks go back soon. The clock can almost be itself again.',
+        'Clocks go back soon. The dog has heard rumours about dinner.',
+        'Daylight saving ends soon. The clocks will stop pretending shortly.',
+        'Clocks go back soon. The stubborn clocks are about to be proven right.',
+        'Daylight saving ends soon. The mornings are getting their light back.',
+      ],
+      [
+        'Clocks go back soon. The borrowed hour is on its way home.',
+        'Clocks go back soon. One hour is rehearsing for a second performance.',
+        'Clocks go back soon. An hour is coming back. Nobody knows where it has been.',
+        'Clocks go back soon. You will be handed an hour. Check it for damage.',
+        'Daylight saving ends soon. The hour that was taken will be quietly put back.',
+        'Clocks go back soon. One hour will happen twice. Start planning the second one.',
+        'Clocks go back soon. The loaned hour is due back, with no interest paid.',
+      ],
+    ),
+    'Forward Change': variants(
+      [
+        'Clocks go forward soon. The clock has seen the calendar and gone quiet.',
+        'Clocks go forward soon. The sun has made no changes to its schedule.',
+        'Clocks go forward soon. The oven clock is already planning to ignore it.',
+        'Clocks go forward soon. Your phone will do it without asking. The car will not.',
+        'Clocks go forward soon. The clock asks that you not make a fuss.',
+        'Daylight saving starts soon. No extra daylight has been ordered.',
+        'Daylight saving starts soon. The daylight will be the same. The numbers will not.',
+        'Clocks go forward soon. The dog has not been told. Nobody wants to tell the dog.',
+        'Daylight saving starts soon. The sundial has said it will not be taking part.',
+        'Clocks go forward soon. The chooks are not changing a thing.',
+        "Clocks go forward soon. There is still time to pretend it isn't happening.",
+        'Clocks go forward soon. The clock is practising its brave face.',
+        'Daylight saving starts soon. The universe has been notified and did not reply.',
+        'Clocks go forward soon. Somewhere, a committee is very pleased with itself.',
+      ],
+      [
+        'Clocks go forward soon. An hour will be taken and you will be told it is a gift.',
+        'Clocks go forward soon. One hour has been asked to pack its things.',
+        'Clocks go forward soon. One hour will not be happening. It has been informed.',
+        'Clocks go forward soon. An hour is about to go missing, on purpose.',
+        'Clocks go forward soon. Say goodbye to an hour. You will get it back, eventually.',
+        'Daylight saving starts soon. An hour of morning is being reassigned to the evening.',
+        'Clocks go forward soon. One hour is living on borrowed time.',
+      ],
+    ),
   }),
   'reminder-day': Object.freeze({
-    'Backward Change': Object.freeze({
-      changeTomorrow:
-        'Backward Change is within 24 hours. The repeated interval is fully documented.',
-      finalNotice:
-        'Final-day notice active. The clock is preparing to move back.',
-      returnImminent:
-        'Standard-time return imminent. One hour will appear twice locally.',
-      todayOrTomorrow:
-        'Clock return is close. The local-time transformation remains shown below.',
-    }),
-    'Forward Change': Object.freeze({
-      changeTomorrow:
-        'Forward Change is within 24 hours. The skipped interval is fully documented.',
-      finalNotice:
-        'Final-day notice active. The clock is preparing to move forward.',
-      skipImminent:
-        'Seasonal advance imminent. One local interval will not occur.',
-      todayOrTomorrow:
-        'Clock advance is close. The local-time transformation remains shown below.',
-    }),
+    'Backward Change': variants(
+      [
+        'Clocks go back within 24 hours. The clock is trying to stay calm about it.',
+        'Clocks go back within 24 hours. The oven clock is about to be right. Do not touch it.',
+        'Clocks go back within 24 hours. Your phone will do it. The microwave will not.',
+        'Daylight saving ends within 24 hours. The sun was never part of it.',
+        'Clocks go back within 24 hours. The car clock is nearly through its ordeal.',
+        'Clocks go back within 24 hours. The clock wants no fuss and one small cheer.',
+        'Daylight saving ends within 24 hours. The saved daylight will not be handed out.',
+        'Clocks go back within 24 hours. The dog will expect dinner at the wrong time anyway.',
+        'Clocks go back within 24 hours. The sundial has cleared its schedule.',
+        'Clocks go back within 24 hours. The clocks get to stop pretending.',
+        'Daylight saving ends within 24 hours. No questions will be answered.',
+        'Clocks go back within 24 hours. The clock on the wall wants the ladder back.',
+      ],
+      [
+        'Clocks go back within 24 hours. One hour will happen twice. Use the second one wisely.',
+        'Clocks go back within 24 hours. An hour is about to have a second go.',
+        'Clocks go back within 24 hours. A free hour is coming. Terms and conditions apply.',
+        'Clocks go back within 24 hours. One hour will repeat. It had more to say.',
+        'Clocks go back within 24 hours. The returned hour may show signs of wear.',
+        'Clocks go back within 24 hours. One day is about to run an hour long.',
+        'Clocks go back within 24 hours. The same hour, twice. It knows the way by now.',
+      ],
+    ),
+    'Forward Change': variants(
+      [
+        'Clocks go forward within 24 hours. The clock has asked us to act surprised.',
+        'Clocks go forward within 24 hours. The oven clock is ready to be wrong.',
+        'Clocks go forward within 24 hours. Your phone will handle it. Trust the phone.',
+        'Clocks go forward within 24 hours. The sun will turn up as normal, unaware.',
+        'Clocks go forward within 24 hours. The clock is taking deep breaths.',
+        'Daylight saving starts within 24 hours. No daylight has arrived early to help.',
+        'Clocks go forward within 24 hours. The dog will not be observing the change.',
+        'Clocks go forward within 24 hours. The car clock is about to begin its long protest.',
+        'Clocks go forward within 24 hours. The clock on the wall is waiting for a ladder.',
+        'Daylight saving starts within 24 hours. The sundial is unavailable for comment.',
+        "Clocks go forward within 24 hours. This is the clock's least favourite day.",
+        'Clocks go forward within 24 hours. Brace the microwave.',
+        'Clocks go forward within 24 hours. It is too late to lodge an objection.',
+        'Daylight saving starts within 24 hours. The stars have been advised and shrugged.',
+      ],
+      [
+        'Clocks go forward within 24 hours. One hour will be skipped. It had a good run.',
+        'Clocks go forward within 24 hours. An hour is about to not happen.',
+        'Clocks go forward within 24 hours. One hour has been cancelled. No refunds.',
+        'Clocks go forward within 24 hours. One day is about to be an hour short.',
+        'Clocks go forward within 24 hours. One hour is leaving. Do not wait up for it.',
+        'Clocks go forward within 24 hours. The skipped hour will not be missed by the clock.',
+        'Clocks go forward within 24 hours. Soon an hour will go from future to never.',
+      ],
+    ),
   }),
   'reminder-week': Object.freeze({
-    'Backward Change': Object.freeze({
-      weekNotice:
-        'Backward Change is within one week. The repeated hour has been notified.',
-      returnDue:
-        'Clock return due this week. Standard time is clearing its desk.',
-      repeatedHourNear:
-        'A repeated local interval is near. The exact transformation is on file.',
-      weekFiled:
-        'One-week backward notice filed. The clock will reverse by the stated amount.',
-    }),
-    'Forward Change': Object.freeze({
-      weekNotice:
-        'Forward Change is within one week. The skipped hour has been notified.',
-      advanceDue:
-        'Clock advance due this week. Seasonal time is clearing its desk.',
-      skippedHourNear:
-        'A skipped local interval is near. The exact transformation is on file.',
-      weekFiled:
-        'One-week forward notice filed. The clock will advance by the stated amount.',
-    }),
+    'Backward Change': variants(
+      [
+        'Clocks go back within a week. The clock is counting the days, naturally.',
+        'Clocks go back within a week. The oven clock has nearly waited it out.',
+        'Daylight saving ends within a week. The daylight never knew it was being saved.',
+        'Clocks go back within a week. The car clock is days away from being right.',
+        'Clocks go back within a week. Your phone has it covered. The stove does not.',
+        'Clocks go back within a week. The clock is allowed to look forward to it.',
+        'Daylight saving ends within a week. The sundial is practising looking modest.',
+        'Clocks go back within a week. The dog senses a change in dinner.',
+        'Daylight saving ends within a week. Nobody has measured what was saved.',
+        'Clocks go back within a week. The clocks are nearly done pretending.',
+        'Clocks go back within a week. The mornings will be glad of it.',
+        "Daylight saving ends within a week. The sun's schedule stays as it is.",
+      ],
+      [
+        'Clocks go back within a week. One hour is preparing an encore.',
+        'Clocks go back within a week. An hour is coming back and expects a welcome.',
+        'Clocks go back within a week. One hour will run twice. Plan accordingly.',
+        'Clocks go back within a week. The week ahead has a spare hour in it.',
+        'Clocks go back within a week. The missing hour has been found and is in transit.',
+        'Clocks go back within a week. You are owed an hour. Payment is on its way.',
+      ],
+    ),
+    'Forward Change': variants(
+      [
+        'Clocks go forward within a week. The clock has started saying its goodbyes.',
+        'Clocks go forward within a week. The oven clock has been warned and does not care.',
+        "Clocks go forward within a week. The sun's plans for the week are unchanged.",
+        'Clocks go forward within a week. The car clock is about to be wrong again.',
+        'Clocks go forward within a week. Your phone knows. It has always known.',
+        'Daylight saving starts within a week. The daylight has not agreed to anything.',
+        "Clocks go forward within a week. The dog's dinner is about to get confusing.",
+        'Clocks go forward within a week. Now is a fine time to find the oven manual.',
+        'Daylight saving starts within a week. The sundial is preparing a statement.',
+        'Clocks go forward within a week. The clock is taking it one day at a time.',
+        'Daylight saving starts within a week. The planet will not be adjusting.',
+        'Clocks go forward within a week. The countdown is real. The saved daylight is not.',
+        'Clocks go forward within a week. The bedside clock is quietly dreading it.',
+      ],
+      [
+        'Clocks go forward within a week. One hour has been told not to come in.',
+        'Clocks go forward within a week. One hour is in its final days.',
+        'Clocks go forward within a week. An hour is about to be skipped. It knows.',
+        'Clocks go forward within a week. One hour is on its farewell tour.',
+        'Clocks go forward within a week. The week ahead is one hour short.',
+        'Clocks go forward within a week. An hour will vanish. No magician is involved.',
+        'Clocks go forward within a week. Use your hours now, while you have them all.',
+      ],
+    ),
   }),
 });
 
@@ -483,17 +711,23 @@ function itemAt(items: readonly string[], index: number) {
   return items[((index % items.length) + items.length) % items.length]!;
 }
 
+function eligibleLines(pool: SecondaryVariants, zoneId: string) {
+  return zoneId === 'Australia/Lord_Howe'
+    ? pool.lines
+    : [...pool.lines, ...pool.wholeHourLines];
+}
+
 function selectSecondaryCopy(input: SecondaryCopyInput) {
   if (
     input.phase !== 'ordinary' &&
     input.phase !== 'no-event' &&
     input.event !== null
   ) {
-    const variants = Object.values(
-      eventVariants[input.phase][input.event.direction],
-    );
     return itemAt(
-      variants,
+      eligibleLines(
+        eventVariants[input.phase][input.event.direction],
+        input.zoneId,
+      ),
       stableHash(
         `${input.installationSeed}|${input.zoneId}|${input.event.instant}|${input.event.direction}|${input.phase}`,
       ),
@@ -506,8 +740,10 @@ function selectSecondaryCopy(input: SecondaryCopyInput) {
       : input.status === 'Daylight saving time applies'
         ? daylightSavingVariants
         : standardTimeVariants;
-  const regional = regionalVariants[regionalCatalogueFor(input.zoneId)];
-  const eligible = [...Object.values(broad), ...Object.values(regional)];
+  const eligible = [
+    ...eligibleLines(broad, input.zoneId),
+    ...regionalVariants[regionalCatalogueFor(input.zoneId)],
+  ];
   const seed = stableHash(`${input.installationSeed}|${input.zoneId}`);
   return itemAt(eligible, seed + localDayOrdinal(input.localDate));
 }

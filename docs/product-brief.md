@@ -56,7 +56,7 @@ Stable factual copy is paired with a large, reviewed catalogue of secondary line
 
 Ordinary secondary copy selects deterministically per Home Time Zone and local day. It may reward an incidental return with a fresh line but never advertises daily content or asks the user to return tomorrow. Event-specific copy may remain stable across a meaningful event phase where repetition improves clarity.
 
-Initial catalogue targets roughly 150–200 reviewed lines: at least 30 home-screen variants for each broad status, proximity-specific additions, regional supplements, and at least 12 notification variants for each timing/direction combination. Selection targets 30 days without repetition per Home Time Zone. Copy is source-controlled and may be agent-drafted, but no runtime AI generates user-facing text.
+The catalogue holds at least 400 reviewed lines: at least 80 home-screen variants for each broad status, 15 for each Change Event phase and direction, 10 for each region, and at least 12 notification variants for each timing/direction combination. Selection targets 30 days without repetition per Home Time Zone. Copy is source-controlled and may be agent-drafted, but no runtime AI generates user-facing text.
 
 Motion is a first-class part of the experience. Directional transitions, kinetic typography, clock movement, countdown changes, and small responsive touches should make the simple information enjoyable to revisit. Motion must reinforce meaning, remain performant, and respect reduced-motion accessibility settings.
 
