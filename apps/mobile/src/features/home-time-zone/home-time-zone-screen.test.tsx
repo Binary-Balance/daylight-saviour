@@ -623,20 +623,21 @@ describe('HomeTimeZoneScreen', () => {
     it('shows the next secondary line on each return, but not while only inactive', async () => {
       const adapters = createAdapters({ savedZone: 'Australia/Sydney' });
       render(<HomeTimeZoneScreen adapters={adapters} now={now} />);
+      const lineAt = (opening: number) =>
+        copy.civilTimeReport.secondary.select({
+          event: { direction: 'Forward Change' },
+          opening,
+          phase: 'ordinary',
+          status: 'Standard time applies',
+          zoneId: 'Australia/Sydney',
+        });
       const lineShownAt = (opening: number) =>
-        screen.queryByText(
-          copy.civilTimeReport.secondary.select({
-            event: { direction: 'Forward Change' },
-            opening,
-            phase: 'ordinary',
-            status: 'Standard time applies',
-            zoneId: 'Australia/Sydney',
-          }),
-          { includeHiddenElements: true },
-        );
+        screen.queryByText(lineAt(opening), { includeHiddenElements: true });
       await screen.findByTestId('ordinary-civil-time-report');
       // The stored opening was 41, so this cold start is opening 42.
       expect(lineShownAt(42)).toBeTruthy();
+      // Screen readers skip the line, so a new one is never announced.
+      expect(screen.queryByText(lineAt(42))).toBeNull();
 
       setAppState('inactive', 'active');
       expect(lineShownAt(42)).toBeTruthy();

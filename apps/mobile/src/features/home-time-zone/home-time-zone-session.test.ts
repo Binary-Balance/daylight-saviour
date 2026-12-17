@@ -766,6 +766,66 @@ describe('Home Time Zone session', () => {
     stop();
   });
 
+  it('moves to the next opening on a return while the chooser is open', async () => {
+    const harness = createHarness({ savedZone: 'Australia/Sydney' });
+    const session = createSession(harness.adapters);
+    const stop = session.start();
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready');
+
+    session.dispatch({ type: 'choose-zone' });
+    session.dispatch({ type: 'foreground' });
+    session.dispatch({ type: 'cancel-selection' });
+
+    expect(session.getSnapshot()).toMatchObject({
+      kind: 'ready',
+      secondaryCopyOpening: 43,
+    });
+
+    stop();
+  });
+
+  it('keeps the stored opening number on a return while restoring', async () => {
+    const harness = createHarness({ savedZone: 'Australia/Sydney' });
+    const session = createSession(harness.adapters);
+    const stop = session.start();
+
+    session.dispatch({ type: 'foreground' });
+
+    expect(
+      await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready'),
+    ).toMatchObject({ secondaryCopyOpening: 42 });
+    expect(
+      jest.mocked(harness.adapters.secondaryCopyOpenings.save).mock.calls,
+    ).toEqual([[42]]);
+
+    stop();
+  });
+
+  it('keeps the stored opening number on a return after a load failure', async () => {
+    const harness = createHarness({ savedZone: 'Australia/Sydney' });
+    jest
+      .mocked(harness.adapters.storage.load)
+      .mockRejectedValueOnce(new Error('storage unavailable'));
+    const session = createSession(harness.adapters);
+    const stop = session.start();
+    await waitForSnapshot(
+      session,
+      (snapshot) => snapshot.kind === 'load-error',
+    );
+
+    session.dispatch({ type: 'foreground' });
+    session.dispatch({ type: 'retry-load' });
+
+    expect(
+      await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready'),
+    ).toMatchObject({ secondaryCopyOpening: 42 });
+    expect(
+      jest.mocked(harness.adapters.secondaryCopyOpenings.save).mock.calls,
+    ).toEqual([[42]]);
+
+    stop();
+  });
+
   it('keeps the opening when the app returns from a permission dialog', async () => {
     const harness = createHarness({ savedZone: 'Australia/Sydney' });
     const session = createSession(harness.adapters);

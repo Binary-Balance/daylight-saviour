@@ -96,6 +96,6 @@ Home Time Zone data or factual output.
 
 Package tests own exact wording, interpolation, Australian-English date/time
 formatting, pluralisation, punctuation, error fallbacks, catalogue counts,
-regional and proximity eligibility, and the selection rules above. Screen tests retain responsibility for roles, actions, layout,
-critical facts, and integration with the catalogue without becoming prose
-snapshots.
+regional and proximity eligibility, and the selection rules above. Screen tests
+retain responsibility for roles, actions, layout, critical facts, and
+integration with the catalogue without becoming prose snapshots.

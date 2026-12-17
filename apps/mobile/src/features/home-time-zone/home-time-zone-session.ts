@@ -300,6 +300,9 @@ export function createHomeTimeZoneSession({
   }
 
   function startOpening() {
+    // Restoring reads the stored opening number and moves it on itself. A return
+    // before then would save over the stored number with the starting one.
+    if (flow.kind === 'loading' || flow.kind === 'load-error') return;
     advanceSecondaryCopy(secondaryCopyOpening);
     if (flow.kind === 'ready') {
       setFlow({
