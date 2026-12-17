@@ -107,9 +107,10 @@ function createHarness({
       }),
     },
     localization: { read: jest.fn(() => localization) },
-    secondaryCopySeed: {
-      loadOrCreate: jest.fn(async () => 'test-installation-seed'),
-      sessionFallback: 'test-session-seed',
+    secondaryCopyOpenings: {
+      load: jest.fn(async (): Promise<number | null> => 41),
+      save: jest.fn(async () => {}),
+      start: 100,
     },
     storage: {
       load: jest.fn(async () => storedZone),
@@ -165,7 +166,7 @@ describe('Home Time Zone session', () => {
     expect(ready).toMatchObject({
       kind: 'ready',
       openingAcknowledgedEventAt: '2026-04-04T16:00:00.000Z',
-      secondaryCopySeed: 'test-installation-seed',
+      secondaryCopyOpening: 42,
       uses24hourClock: true,
       zoneId: 'Australia/Sydney',
     });
@@ -330,12 +331,12 @@ describe('Home Time Zone session', () => {
     stop();
   });
 
-  it('ignores a seed that arrives after stop', async () => {
+  it('ignores an opening number that arrives after stop', async () => {
     const harness = createHarness({ savedZone: 'Australia/Sydney' });
-    const pendingSeed = deferred<string>();
+    const pendingOpening = deferred<number | null>();
     jest
-      .mocked(harness.adapters.secondaryCopySeed.loadOrCreate)
-      .mockReturnValue(pendingSeed.promise);
+      .mocked(harness.adapters.secondaryCopyOpenings.load)
+      .mockReturnValue(pendingOpening.promise);
     const session = createSession(harness.adapters);
     const listener = jest.fn();
     session.subscribe(listener);
@@ -343,8 +344,10 @@ describe('Home Time Zone session', () => {
     await settle();
 
     stop();
-    pendingSeed.resolve('late-seed');
+    pendingOpening.resolve(7);
     await settle();
+
+    expect(harness.adapters.secondaryCopyOpenings.save).not.toHaveBeenCalled();
 
     expect(session.getSnapshot()).toEqual({ kind: 'loading' });
     expect(listener).not.toHaveBeenCalled();
@@ -720,20 +723,61 @@ describe('Home Time Zone session', () => {
     stop();
   });
 
-  it('uses the session seed fallback without blocking restoration', async () => {
+  it.each([
+    ['is missing', () => Promise.resolve(null)],
+    ['cannot be read', () => Promise.reject(new Error('unavailable'))],
+  ])('starts a new count when the opening number %s', async (_case, load) => {
     const harness = createHarness({ savedZone: 'Australia/Sydney' });
     jest
-      .mocked(harness.adapters.secondaryCopySeed.loadOrCreate)
-      .mockRejectedValue(new Error('seed storage unavailable'));
+      .mocked(harness.adapters.secondaryCopyOpenings.load)
+      .mockImplementation(load);
     const session = createSession(harness.adapters);
     const stop = session.start();
 
     expect(
       await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready'),
-    ).toMatchObject({
-      kind: 'ready',
-      secondaryCopySeed: 'test-session-seed',
-    });
+    ).toMatchObject({ kind: 'ready', secondaryCopyOpening: 101 });
+    expect(harness.adapters.secondaryCopyOpenings.save).toHaveBeenCalledWith(
+      101,
+    );
+
+    stop();
+  });
+
+  it('moves to the next opening on each return from the background', async () => {
+    const harness = createHarness({ savedZone: 'Australia/Sydney' });
+    const session = createSession(harness.adapters);
+    const stop = session.start();
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready');
+    // An opening number that cannot be saved still moves on.
+    jest
+      .mocked(harness.adapters.secondaryCopyOpenings.save)
+      .mockRejectedValueOnce(new Error('unavailable'));
+
+    session.dispatch({ type: 'foreground' });
+    expect(session.getSnapshot()).toMatchObject({ secondaryCopyOpening: 43 });
+    session.dispatch({ type: 'foreground' });
+    expect(session.getSnapshot()).toMatchObject({ secondaryCopyOpening: 44 });
+
+    expect(
+      jest.mocked(harness.adapters.secondaryCopyOpenings.save).mock.calls,
+    ).toEqual([[42], [43], [44]]);
+
+    stop();
+  });
+
+  it('keeps the opening when the app returns from a permission dialog', async () => {
+    const harness = createHarness({ savedZone: 'Australia/Sydney' });
+    const session = createSession(harness.adapters);
+    const stop = session.start();
+    await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready');
+
+    session.dispatch({ type: 'permission-dialog' });
+    session.dispatch({ type: 'foreground' });
+    expect(session.getSnapshot()).toMatchObject({ secondaryCopyOpening: 42 });
+
+    session.dispatch({ type: 'foreground' });
+    expect(session.getSnapshot()).toMatchObject({ secondaryCopyOpening: 43 });
 
     stop();
   });
@@ -789,7 +833,10 @@ describe('Home Time Zone session', () => {
     );
 
     session.dispatch({ type: 'foreground' });
-    expect(session.getSnapshot()).toBe(ready);
+    expect(session.getSnapshot()).toEqual({
+      ...ready,
+      secondaryCopyOpening: 43,
+    });
     session.dispatch({
       eventAt: '2026-10-03T16:00:00.000Z',
       type: 'acknowledge-aftermath',
@@ -807,7 +854,10 @@ describe('Home Time Zone session', () => {
       openingAcknowledgedEventAt: '2026-10-03T16:00:00.000Z',
     });
     session.dispatch({ type: 'foreground' });
-    expect(session.getSnapshot()).toBe(reopened);
+    expect(session.getSnapshot()).toEqual({
+      ...reopened,
+      secondaryCopyOpening: 45,
+    });
 
     stop();
   });
@@ -906,6 +956,9 @@ describe('Home Time Zone session', () => {
       throw new Error('native read failed');
     });
 
+    // A return from a permission dialog is not a new opening, so only the
+    // preference could change the snapshot.
+    session.dispatch({ type: 'permission-dialog' });
     expect(() => session.dispatch({ type: 'foreground' })).not.toThrow();
 
     expect(session.getSnapshot()).toBe(ready);
@@ -931,6 +984,9 @@ describe('Home Time Zone session', () => {
       timeZone: 'Australia/Perth',
       uses24hourClock: true,
     });
+    // A return from a permission dialog is not a new opening, so only the
+    // preference could change the snapshot.
+    session.dispatch({ type: 'permission-dialog' });
     session.dispatch({ type: 'foreground' });
 
     expect(session.getSnapshot()).not.toBe(ready);
@@ -945,6 +1001,7 @@ describe('Home Time Zone session', () => {
       timeZone: 'Australia/Perth',
       uses24hourClock: false,
     });
+    session.dispatch({ type: 'permission-dialog' });
     session.dispatch({ type: 'foreground' });
 
     expect(session.getSnapshot()).toMatchObject({ uses24hourClock: false });
@@ -976,6 +1033,9 @@ describe('Home Time Zone session', () => {
         timeZone: 'Australia/Sydney',
         uses24hourClock: reported,
       });
+      // A return from a permission dialog is not a new opening, so only the
+      // preference could change the snapshot.
+      session.dispatch({ type: 'permission-dialog' });
       session.dispatch({ type: 'foreground' });
 
       // Once to restore and once for the return, so the read really happened.
@@ -1095,15 +1155,16 @@ describe('Home Time Zone session', () => {
 
   it('keeps a preference change that arrives while restoring', async () => {
     const harness = createHarness({ savedZone: 'Australia/Sydney' });
-    const pendingSeed = deferred<string>();
+    const pendingOpening = deferred<number | null>();
     jest
-      .mocked(harness.adapters.secondaryCopySeed.loadOrCreate)
-      .mockReturnValue(pendingSeed.promise);
+      .mocked(harness.adapters.secondaryCopyOpenings.load)
+      .mockReturnValue(pendingOpening.promise);
     const session = createSession(harness.adapters);
     const stop = session.start();
-    // Restoration has read the preference by the time it asks for the seed.
+    // Restoration has read the preference by the time it asks for the opening
+    // number.
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(harness.adapters.secondaryCopySeed.loadOrCreate).toHaveBeenCalled();
+    expect(harness.adapters.secondaryCopyOpenings.load).toHaveBeenCalled();
 
     harness.setLocalization({
       timeZone: 'Australia/Sydney',
@@ -1111,7 +1172,7 @@ describe('Home Time Zone session', () => {
     });
     session.dispatch({ type: 'foreground' });
     expect(session.getSnapshot()).toEqual({ kind: 'loading' });
-    pendingSeed.resolve('test-installation-seed');
+    pendingOpening.resolve(41);
 
     expect(
       await waitForSnapshot(session, (snapshot) => snapshot.kind === 'ready'),
@@ -1169,11 +1230,13 @@ describe('Home Time Zone session', () => {
     );
     expect(harness.timeZoneDataPacks.refresh).toHaveBeenCalledTimes(2);
     await Promise.resolve();
-    expect(session.getSnapshot()).toBe(ready);
+    // The return was a new opening. The failed refreshes changed nothing more.
+    const opened = session.getSnapshot();
+    expect(opened).toEqual({ ...ready, secondaryCopyOpening: 43 });
 
     const callsBeforeSamePack = listener.mock.calls.length;
     harness.publishPack(baselinePackSnapshot());
-    expect(session.getSnapshot()).toBe(ready);
+    expect(session.getSnapshot()).toBe(opened);
     expect(listener).toHaveBeenCalledTimes(callsBeforeSamePack);
 
     const checkingPack = {
@@ -1181,7 +1244,7 @@ describe('Home Time Zone session', () => {
       freshness: 'checking',
     } as const;
     harness.publishPack(checkingPack);
-    expect(session.getSnapshot()).not.toBe(ready);
+    expect(session.getSnapshot()).not.toBe(opened);
     expect(session.getSnapshot()).toMatchObject({
       dataPackSnapshot: checkingPack,
       kind: 'ready',

@@ -359,7 +359,7 @@ export default function HomeTimeZoneScreen({
         onPermissionDialog={onPermissionDialog}
         onRetryDataPack={() => session.dispatch({ type: 'manual-refresh' })}
         openingAcknowledgedEventAt={snapshot.openingAcknowledgedEventAt}
-        secondaryCopySeed={snapshot.secondaryCopySeed}
+        secondaryCopyOpening={snapshot.secondaryCopyOpening}
         uses24hourClock={snapshot.uses24hourClock}
         zoneId={snapshot.zoneId}
       />

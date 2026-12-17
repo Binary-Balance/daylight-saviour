@@ -8,6 +8,30 @@ import { createStatusViewModel } from './status-view-model';
 import type { TimeZoneDataPackFreshness } from '../time-zone-data/time-zone-data-manager';
 
 describe('createStatusViewModel', () => {
+  it('keeps the secondary line for an opening as time passes', () => {
+    const pack = activateAustralianTimeZoneDataPack(bundledAustralianDataPack);
+    const secondaryLineAt = (now: string, opening: number) => {
+      const viewModel = createStatusViewModel(
+        pack,
+        'current',
+        'Australia/Sydney',
+        new Date(now),
+        false,
+        opening,
+      );
+      return viewModel.availability === 'ready'
+        ? viewModel.secondaryLine
+        : null;
+    };
+    const line = secondaryLineAt('2026-07-19T00:00:00.000Z', 7);
+
+    expect(line).not.toBeNull();
+    // A second later, and after midnight in Sydney.
+    expect(secondaryLineAt('2026-07-19T00:00:01.000Z', 7)).toBe(line);
+    expect(secondaryLineAt('2026-07-19T14:00:01.000Z', 7)).toBe(line);
+    expect(secondaryLineAt('2026-07-19T00:00:00.000Z', 8)).not.toBe(line);
+  });
+
   it('agrees with domain-derived bundled output without network access', () => {
     const fetchSpy = jest.spyOn(globalThis, 'fetch');
     const now = new Date('2026-07-19T00:00:00.000Z');
@@ -18,7 +42,7 @@ describe('createStatusViewModel', () => {
       'Australia/Sydney',
       now,
       false,
-      'test-installation',
+      7_654_321,
     );
     const domainDecision = decideCivilTime(pack, 'Australia/Sydney', now);
 
@@ -56,7 +80,7 @@ describe('createStatusViewModel', () => {
           'Australia/Sydney',
           new Date('2026-07-19T00:00:00.000Z'),
           false,
-          'test-installation',
+          7_654_321,
         ).packVersion,
       ).toBe('2026c-solar-gold-test');
     },
@@ -74,7 +98,7 @@ describe('createStatusViewModel', () => {
       'Europe/London',
       new Date('2026-07-19T00:00:00.000Z'),
       false,
-      'test-installation',
+      7_654_321,
     );
 
     expect(viewModel.availability).toBe('unavailable');
@@ -91,7 +115,7 @@ describe('createStatusViewModel', () => {
         'Australia/Sydney',
         new Date('2026-07-19T00:00:00.000Z'),
         false,
-        'test-installation',
+        7_654_321,
         null,
         {
           changeDirection: 'forward',
@@ -119,7 +143,7 @@ describe('createStatusViewModel', () => {
       'Australia/Sydney',
       new Date('2026-09-26T16:00:00.000Z'),
       false,
-      'test-installation',
+      7_654_321,
       null,
       tap,
     );
@@ -129,7 +153,7 @@ describe('createStatusViewModel', () => {
       'Australia/Sydney',
       new Date('2026-10-03T16:00:00.000Z'),
       false,
-      'test-installation',
+      7_654_321,
       '2026-10-03T16:00:00.000Z',
       tap,
     );
@@ -152,7 +176,7 @@ describe('createStatusViewModel', () => {
       'Australia/Sydney',
       new Date('2026-09-26T16:00:00.000Z'),
       false,
-      'test-installation',
+      7_654_321,
       null,
     ] as const;
     expect(
@@ -188,7 +212,7 @@ describe('createStatusViewModel', () => {
         'Australia/Sydney',
         new Date('2026-10-05T16:00:00.000Z'),
         false,
-        'test-installation',
+        7_654_321,
         null,
         tap,
       ),
@@ -200,7 +224,7 @@ describe('createStatusViewModel', () => {
         'Australia/Sydney',
         new Date('2026-09-26T16:00:00.000Z'),
         false,
-        'test-installation',
+        7_654_321,
         null,
         { ...tap, changeDirection: 'backward' },
       ),

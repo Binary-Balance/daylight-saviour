@@ -28,7 +28,7 @@ const facts = {
     installationId: 'secret-id',
     registrationRequestId: 'secret-request-id',
   },
-  secondaryCopySeed: 'secret-seed',
+  secondaryCopyOpening: 7_654_321,
   logs: 'secret-log',
   environment: 'secret-environment',
   device: 'secret-hardware',

@@ -99,7 +99,7 @@ Treat the screen as a Civil Time Report whose hierarchy, copy, and one-shot moti
 
 No persistent “underway” phase exists because Change Event is instantaneous.
 
-Ordinary secondary copy changes deterministically once per Home Time Zone day without unread markers, promises, or prompts to return. Home Time clock supplies quiet year-round utility, especially while travelling. Reminder taps open the matching event phase and immediately explain what changes, when, which interval disappears or repeats, remaining duration, and reminder state.
+Secondary copy changes each time the app is opened, without unread markers, promises, or prompts to return. Home Time clock supplies quiet year-round utility, especially while travelling. Reminder taps open the matching event phase and immediately explain what changes, when, which interval disappears or repeats, remaining duration, and reminder state.
 
 Post-MVP candidates are a compact event explainer, private calendar export, widgets, and local share cards. Exclude streaks, engagement notifications, fake urgency, looping attention motion, feeds, runtime AI, and information withholding.
 
@@ -116,6 +116,6 @@ Focus order follows any reminder notice, then zone, status, event, countdown, re
 - Countdown is calculated between UTC instants rather than local wall-clock fields. It shows the largest two useful units, so a removed or repeated hour remains mathematically visible.
 - Zones without a scheduled Change Event may enable dormant reminders for future verified rule changes. Missed historical timings never generate catch-up pushes.
 - After pack validity expiry, retain zone name, reminder configuration, pack details, and retry controls; suppress all potentially wrong civil-time facts and omit humour until recovery.
-- Engagement follows genuine event phases. Ordinary humour changes once per Home Time Zone day; no habit mechanics or promotional notifications are used.
+- Engagement follows genuine event phases. Humour changes with each opening of the app; no habit mechanics or promotional notifications are used.
 - Zone selection uses reviewed geographic labels as primary text, canonical IANA identifiers as secondary text, and separate mainland/state versus island/territory groups.
 - Civil Time Report phases use fixed 28-day, 7-day, 24-hour, event-instant, and 48-hour boundaries; Change Event itself has no durable underway state.

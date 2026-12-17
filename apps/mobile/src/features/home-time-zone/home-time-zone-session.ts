@@ -37,7 +37,7 @@ export type HomeTimeZoneSessionSnapshot =
       readonly dataPackSnapshot: TimeZoneDataPackSnapshot;
       readonly kind: 'ready';
       readonly openingAcknowledgedEventAt: string | null;
-      readonly secondaryCopySeed: string;
+      readonly secondaryCopyOpening: number;
       readonly uses24hourClock: boolean;
       readonly zoneId: string;
     };
@@ -71,7 +71,6 @@ type FlowState =
       readonly kind: 'confirm';
       readonly saveError: HomeTimeZoneErrorCode | null;
       readonly saving: boolean;
-      readonly secondaryCopySeed: string;
       readonly zoneId: string;
     }
   | {
@@ -81,7 +80,6 @@ type FlowState =
       readonly returnZoneId: string | null;
       readonly saveError: HomeTimeZoneErrorCode | null;
       readonly saving: boolean;
-      readonly secondaryCopySeed: string;
     }
   | {
       readonly acknowledgedEventAt: string | null;
@@ -90,13 +88,13 @@ type FlowState =
       // acknowledged stays on screen. It catches up when the app returns from
       // the background or the chooser closes, which is when Aftermath ends.
       readonly openingAcknowledgedEventAt: string | null;
-      readonly secondaryCopySeed: string;
       readonly zoneId: string;
     };
 
-// The data pack manager reports its own outcome in its snapshot, and an
+// The data pack manager reports its own outcome in its snapshot, an
 // acknowledgement that is not saved only repeats one factual aftermath opening,
-// so neither failure needs handling.
+// and an opening number that is not saved only risks repeating a secondary line
+// after a restart, so none of these failures needs handling.
 function ignoreFailure() {}
 
 export function createHomeTimeZoneSession({
@@ -110,6 +108,7 @@ export function createHomeTimeZoneSession({
   // Kept outside the flow so a change reaches whichever state is current when
   // a pending restoration or save finishes, not the one that began it.
   let uses24hourClock = false;
+  let secondaryCopyOpening = adapters.secondaryCopyOpenings.start;
   // AppState cannot tell a return from a permission dialog from a return to
   // the app, so the next return after one is not a new opening. Set before
   // the dialog and consumed by the return, so it holds whether the return or
@@ -129,7 +128,7 @@ export function createHomeTimeZoneSession({
         flow.zoneId,
         now(),
         uses24hourClock,
-        flow.secondaryCopySeed,
+        secondaryCopyOpening,
       );
       return {
         currentTime:
@@ -158,7 +157,7 @@ export function createHomeTimeZoneSession({
       dataPackSnapshot,
       kind: 'ready',
       openingAcknowledgedEventAt: flow.openingAcknowledgedEventAt,
-      secondaryCopySeed: flow.secondaryCopySeed,
+      secondaryCopyOpening,
       uses24hourClock,
       zoneId: flow.zoneId,
     };
@@ -181,11 +180,7 @@ export function createHomeTimeZoneSession({
   }
 
   // Shows the report for a saved zone, whether restored or newly selected.
-  async function openReport(
-    zoneId: string,
-    secondaryCopySeed: string,
-    expectedGeneration: number,
-  ) {
+  async function openReport(zoneId: string, expectedGeneration: number) {
     let acknowledgedEventAt: string | null = null;
     try {
       acknowledgedEventAt =
@@ -199,7 +194,6 @@ export function createHomeTimeZoneSession({
       acknowledgedEventAt,
       kind: 'ready',
       openingAcknowledgedEventAt: acknowledgedEventAt,
-      secondaryCopySeed,
       zoneId,
     });
   }
@@ -210,14 +204,15 @@ export function createHomeTimeZoneSession({
       if (!current(expectedGeneration)) return;
       const localization = adapters.localization.read();
       adoptHourCycle(localization.uses24hourClock);
-      const secondaryCopySeed = await adapters.secondaryCopySeed
-        .loadOrCreate()
-        .catch(() => adapters.secondaryCopySeed.sessionFallback);
+      const lastOpening = await adapters.secondaryCopyOpenings
+        .load()
+        .catch(() => null);
       if (!current(expectedGeneration)) return;
+      advanceSecondaryCopy(lastOpening ?? adapters.secondaryCopyOpenings.start);
 
       if (saved !== null) {
         if (normalizeAustralianZoneId(saved) === saved) {
-          await openReport(saved, secondaryCopySeed, expectedGeneration);
+          await openReport(saved, expectedGeneration);
         } else {
           setFlow({
             kind: 'choose',
@@ -226,7 +221,6 @@ export function createHomeTimeZoneSession({
             returnZoneId: null,
             saveError: null,
             saving: false,
-            secondaryCopySeed,
           });
         }
         return;
@@ -243,14 +237,12 @@ export function createHomeTimeZoneSession({
           returnZoneId: null,
           saveError: null,
           saving: false,
-          secondaryCopySeed,
         });
       } else {
         setFlow({
           kind: 'confirm',
           saveError: null,
           saving: false,
-          secondaryCopySeed,
           zoneId: canonical,
         });
       }
@@ -273,11 +265,7 @@ export function createHomeTimeZoneSession({
       try {
         await adapters.storage.save(zone.id);
         if (!current(expectedGeneration)) return;
-        await openReport(
-          zone.id,
-          selectionFlow.secondaryCopySeed,
-          expectedGeneration,
-        );
+        await openReport(zone.id, expectedGeneration);
       } catch {
         if (!current(expectedGeneration)) return;
         setFlow({ ...selectionFlow, saveError: 'save-failed', saving: false });
@@ -303,11 +291,17 @@ export function createHomeTimeZoneSession({
     }
   }
 
+  // Each opening shows the next secondary line.
+  function advanceSecondaryCopy(lastOpening: number) {
+    secondaryCopyOpening = lastOpening + 1;
+    void adapters.secondaryCopyOpenings
+      .save(secondaryCopyOpening)
+      .catch(ignoreFailure);
+  }
+
   function startOpening() {
-    if (
-      flow.kind === 'ready' &&
-      flow.openingAcknowledgedEventAt !== flow.acknowledgedEventAt
-    ) {
+    advanceSecondaryCopy(secondaryCopyOpening);
+    if (flow.kind === 'ready') {
       setFlow({
         ...flow,
         openingAcknowledgedEventAt: flow.acknowledgedEventAt,
@@ -351,7 +345,6 @@ export function createHomeTimeZoneSession({
             returnZoneId: flow.zoneId,
             saveError: null,
             saving: false,
-            secondaryCopySeed: flow.secondaryCopySeed,
           });
           return;
         }
@@ -363,7 +356,6 @@ export function createHomeTimeZoneSession({
             returnZoneId: null,
             saveError: flow.saveError,
             saving: false,
-            secondaryCopySeed: flow.secondaryCopySeed,
           });
         }
         return;
@@ -379,7 +371,6 @@ export function createHomeTimeZoneSession({
           acknowledgedEventAt: flow.returnAcknowledgedEventAt,
           kind: 'ready',
           openingAcknowledgedEventAt: flow.returnAcknowledgedEventAt,
-          secondaryCopySeed: flow.secondaryCopySeed,
           zoneId: flow.returnZoneId,
         });
         return;

@@ -47,7 +47,7 @@ interface StatusScreenProps {
   // Aftermath stays on screen.
   readonly openingAcknowledgedEventAt?: string | null;
   readonly reducedMotion?: boolean;
-  readonly secondaryCopySeed: string;
+  readonly secondaryCopyOpening: number;
   readonly uses24hourClock?: boolean;
   readonly zoneId?: string;
 }
@@ -105,7 +105,7 @@ export default function StatusScreen({
   onRetryDataPack,
   openingAcknowledgedEventAt = null,
   reducedMotion: reducedMotionOverride,
-  secondaryCopySeed,
+  secondaryCopyOpening,
   uses24hourClock = false,
   zoneId = 'Australia/Sydney',
 }: StatusScreenProps) {
@@ -124,7 +124,7 @@ export default function StatusScreen({
     zoneId,
     currentInstant,
     uses24hourClock,
-    secondaryCopySeed,
+    secondaryCopyOpening,
     openingAcknowledgedEventAt,
     notificationTap,
   );

@@ -7,6 +7,7 @@ import {
   useColorScheme,
   type AppStateStatus,
 } from 'react-native';
+import { australianEnglish as copy } from '@daylight-saviour/copy';
 import { bundledAustralianDataPack } from '@daylight-saviour/time-zone-data';
 
 import appConfig from '../../../app.json';
@@ -60,9 +61,10 @@ function createAdapters({
     localization: {
       read: jest.fn(() => ({ timeZone: deviceZone, uses24hourClock })),
     },
-    secondaryCopySeed: {
-      loadOrCreate: jest.fn(async () => 'test-installation-seed'),
-      sessionFallback: 'test-session-seed',
+    secondaryCopyOpenings: {
+      load: jest.fn(async () => 41),
+      save: jest.fn(async () => {}),
+      start: 100,
     },
     storage: {
       load: jest.fn(async () => stored),
@@ -616,6 +618,35 @@ describe('HomeTimeZoneScreen', () => {
         expect(screen.getByTestId('ordinary-civil-time-report')).toBeTruthy();
       }
       expect(adapters.aftermathAcknowledgements.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the next secondary line on each return, but not while only inactive', async () => {
+      const adapters = createAdapters({ savedZone: 'Australia/Sydney' });
+      render(<HomeTimeZoneScreen adapters={adapters} now={now} />);
+      const lineShownAt = (opening: number) =>
+        screen.queryByText(
+          copy.civilTimeReport.secondary.select({
+            event: { direction: 'Forward Change' },
+            opening,
+            phase: 'ordinary',
+            status: 'Standard time applies',
+            zoneId: 'Australia/Sydney',
+          }),
+          { includeHiddenElements: true },
+        );
+      await screen.findByTestId('ordinary-civil-time-report');
+      // The stored opening was 41, so this cold start is opening 42.
+      expect(lineShownAt(42)).toBeTruthy();
+
+      setAppState('inactive', 'active');
+      expect(lineShownAt(42)).toBeTruthy();
+
+      setAppState('background', 'active');
+      expect(lineShownAt(42)).toBeNull();
+      expect(lineShownAt(43)).toBeTruthy();
+
+      setAppState('inactive', 'background', 'active');
+      expect(lineShownAt(44)).toBeTruthy();
     });
 
     it('keeps the Aftermath while the app is only inactive', async () => {

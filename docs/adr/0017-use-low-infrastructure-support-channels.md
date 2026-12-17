@@ -23,5 +23,6 @@ GitHub private vulnerability reporting. There is no support backend.
   version, Home Time Zone, pack and schema versions, freshness, notification
   permission and reminder configuration. The app never posts it automatically.
 - Exclude installation identifiers, credentials, push tokens, precise hardware
-  details, the local copy seed, logs and environment data from that summary.
+  details, the local secondary copy opening number, logs and environment data
+  from that summary.
 - Check pages, links, issue forms and diagnostic redaction before release.

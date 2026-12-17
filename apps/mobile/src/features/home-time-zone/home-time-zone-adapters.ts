@@ -21,15 +21,18 @@ export interface DeviceLocalizationReader {
   readonly read: () => DeviceLocalization;
 }
 
-export interface SecondaryCopySeedProvider {
-  readonly loadOrCreate: () => Promise<string>;
-  readonly sessionFallback: string;
+export interface SecondaryCopyOpeningStorage {
+  readonly load: () => Promise<number | null>;
+  readonly save: (opening: number) => Promise<void>;
+  // Where a new installation starts. Random in production, so installations
+  // differ and the stored number does not count how often the app was opened.
+  readonly start: number;
 }
 
 export interface HomeTimeZoneAdapters {
   readonly aftermathAcknowledgements: AftermathAcknowledgementStorage;
   readonly localization: DeviceLocalizationReader;
-  readonly secondaryCopySeed: SecondaryCopySeedProvider;
+  readonly secondaryCopyOpenings: SecondaryCopyOpeningStorage;
   readonly storage: HomeTimeZoneStorage;
   readonly timeZoneDataPacks: TimeZoneDataPackManager;
 }

@@ -24,7 +24,7 @@ function report(
     zoneId,
     new Date(instant),
     false,
-    'test-installation',
+    7_654_321,
   );
 }
 
