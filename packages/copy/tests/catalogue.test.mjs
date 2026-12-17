@@ -410,16 +410,16 @@ describe('Australian-English copy catalogue', () => {
     const regionalPools = Object.values(catalogue.regional);
 
     // `lines` alone is what Lord Howe Island sees, so it has its own minimum.
-    for (const pool of broadPools) {
-      assert.equal(allLines(pool).length >= 80, true);
-      assert.equal(pool.lines.length >= 60, true);
+    for (const [name, pool] of Object.entries(catalogue.broad)) {
+      assert.ok(allLines(pool).length >= 80, name);
+      assert.ok(pool.lines.length >= 60, `${name} on Lord Howe Island`);
     }
     for (const pool of eventPools) {
-      assert.equal(allLines(pool).length >= 15, true);
-      assert.equal(pool.lines.length >= 8, true);
+      assert.ok(allLines(pool).length >= 15, pool.lines[0]);
+      assert.ok(pool.lines.length >= 8, `${pool.lines[0]} on Lord Howe Island`);
     }
-    for (const pool of regionalPools) {
-      assert.equal(pool.length >= 10, true);
+    for (const [name, pool] of Object.entries(catalogue.regional)) {
+      assert.ok(pool.length >= 10, name);
     }
 
     const everyLine = [
@@ -488,10 +488,13 @@ describe('Australian-English copy catalogue', () => {
         ...Object.values(catalogue.event).flatMap(Object.values),
       ].flatMap((pool) => pool.wholeHourLines),
     );
+    // Enough days to pass through a whole broad pool, and enough seeds that a
+    // hashed pick reaches every line of an event pool.
+    const samples = 500;
     const linesShownIn = (zoneId) => [
       ...['Daylight saving time applies', 'Standard time applies'].flatMap(
         (status) =>
-          Array.from({ length: 120 }, (_, dayOffset) =>
+          Array.from({ length: samples }, (_, dayOffset) =>
             select({
               ...ordinaryInput,
               localDate: localDate(dayOffset),
@@ -502,7 +505,7 @@ describe('Australian-English copy catalogue', () => {
       ),
       ...Object.keys(catalogue.event).flatMap((phase) =>
         ['Backward Change', 'Forward Change'].flatMap((direction) =>
-          Array.from({ length: 120 }, (_, seed) =>
+          Array.from({ length: samples }, (_, seed) =>
             select({
               ...ordinaryInput,
               event: { ...ordinaryInput.event, direction },
@@ -522,10 +525,9 @@ describe('Australian-English copy catalogue', () => {
       [],
     );
     // Everywhere else moves a whole hour and sees every one of them.
+    const shownInSydney = new Set(linesShownIn('Australia/Sydney'));
     assert.deepEqual(
-      [...wholeHourLines].filter(
-        (line) => !linesShownIn('Australia/Sydney').includes(line),
-      ),
+      [...wholeHourLines].filter((line) => !shownInSydney.has(line)),
       [],
     );
   });
