@@ -65,13 +65,13 @@ function restoredReminderRegistration(homeTimeZone: string) {
 function StatusScreen(
   props: Omit<
     ComponentProps<typeof RawStatusScreen>,
-    'dataPackSnapshot' | 'secondaryCopySeed'
+    'dataPackSnapshot' | 'secondaryCopyOpening'
   >,
 ) {
   return (
     <RawStatusScreen
       dataPackSnapshot={bundledSnapshot}
-      secondaryCopySeed="test-installation"
+      secondaryCopyOpening={7_654_321}
       {...props}
     />
   );
@@ -164,7 +164,7 @@ describe('StatusScreen facade', () => {
     expect(summary).not.toContain(restored.registration.credential);
     expect(summary).not.toContain(restored.registration.installationId);
     expect(summary).not.toContain(restored.registration.deviceToken);
-    expect(summary).not.toContain('test-installation');
+    expect(summary).not.toContain('7654321');
   });
 
   it.each(['light', 'dark'] as const)(
@@ -309,7 +309,7 @@ describe('StatusScreen facade', () => {
         now={new Date('2026-04-04T15:59:59.000Z')}
         onRetryDataPack={retry}
         reducedMotion
-        secondaryCopySeed="test-installation"
+        secondaryCopyOpening={7_654_321}
       />,
     );
 
@@ -759,7 +759,7 @@ describe('StatusScreen facade', () => {
         now={new Date('2026-10-02T16:00:00.000Z')}
         onChooseZone={jest.fn()}
         reducedMotion
-        secondaryCopySeed="test-installation"
+        secondaryCopyOpening={7_654_321}
       />,
     );
     const order = explicitAccessibilityOrder(result.toJSON() as RenderNode);

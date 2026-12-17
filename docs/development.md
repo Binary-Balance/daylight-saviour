@@ -338,9 +338,10 @@ These are emulator and simulator captures, not physical-device evidence.
 The workflow builds development builds with
 `EXPO_PUBLIC_SCREENSHOT_MODE=true` and no other public configuration. Screenshot
 mode replaces Change Reminder registration with local stand-ins, so the app
-contacts no service and asks for no notification permission. It works only when
-`__DEV__` is true. Release bundles, including every store build, cannot enable
-it.
+contacts no service and asks for no notification permission. It also starts
+secondary copy from a fixed line, so every run captures the same one. It works
+only when `__DEV__` is true. Release bundles, including every store build,
+cannot enable it.
 
 [Maestro](https://maestro.mobile.dev) drives the app.
 `apps/mobile/screenshots/common/open-report.yaml` starts a fresh install,

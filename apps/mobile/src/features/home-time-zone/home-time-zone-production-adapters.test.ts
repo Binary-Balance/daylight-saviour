@@ -19,8 +19,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('expo-localization', () => ({ getCalendars: mockGetCalendars }));
 jest.mock('expo/fetch', () => ({ fetch: mockExpoFetch }));
 
-// The module builds its adapters, and a session seed, when it loads, so each
-// test imports it afresh instead of sharing one seed and one pack manager.
+// The module builds its adapters, and picks a starting opening number, when it
+// loads, so each test imports it afresh instead of sharing them.
 function loadAdapters() {
   jest.resetModules();
   return jest.requireActual<typeof ProductionAdapters>(
@@ -30,7 +30,8 @@ function loadAdapters() {
 
 const manifestUrlVariable = 'EXPO_PUBLIC_TIME_ZONE_DATA_MANIFEST_URL';
 const trustedKeysVariable = 'EXPO_PUBLIC_TIME_ZONE_DATA_TRUSTED_KEYS_JSON';
-const seedKey = 'secondary-copy-seed-v1';
+const screenshotModeVariable = 'EXPO_PUBLIC_SCREENSHOT_MODE';
+const openingKey = 'secondary-copy-seed-v1';
 const packCacheKey = 'time-zone-data-pack-cache-v1';
 
 describe('productionHomeTimeZoneAdapters', () => {
@@ -44,6 +45,8 @@ describe('productionHomeTimeZoneAdapters', () => {
   afterEach(() => {
     delete process.env[manifestUrlVariable];
     delete process.env[trustedKeysVariable];
+    delete process.env[screenshotModeVariable];
+    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
@@ -155,60 +158,46 @@ describe('productionHomeTimeZoneAdapters', () => {
     );
   });
 
-  describe('secondary copy seed', () => {
-    it('builds a session seed that the next launch will accept', async () => {
-      const { secondaryCopySeed } = loadAdapters();
+  describe('secondary copy opening number', () => {
+    it('loads a saved number', async () => {
+      mockGetItem.mockResolvedValue('41');
+      const { secondaryCopyOpenings } = loadAdapters();
 
-      expect(secondaryCopySeed.sessionFallback).toMatch(
-        /^[0-9a-z]+(-[0-9a-z]+){3}$/,
-      );
-      expect(secondaryCopySeed.sessionFallback.length).toBeGreaterThanOrEqual(
-        16,
-      );
-    });
-
-    it('reuses a saved seed without writing', async () => {
-      mockGetItem.mockResolvedValue('0123456789abcdef');
-      const { secondaryCopySeed } = loadAdapters();
-
-      await expect(secondaryCopySeed.loadOrCreate()).resolves.toBe(
-        '0123456789abcdef',
-      );
-      expect(mockGetItem).toHaveBeenCalledWith(seedKey);
-      expect(mockSetItem).not.toHaveBeenCalled();
+      await expect(secondaryCopyOpenings.load()).resolves.toBe(41);
+      expect(mockGetItem).toHaveBeenCalledWith(openingKey);
     });
 
     it.each([
       ['none is saved', null],
-      ['the saved seed is too short', '0123456789abcde'],
-      ['the saved seed is empty', ''],
-    ])('saves and returns the session seed when %s', async (_case, saved) => {
+      ['an earlier version left its seed', '4fzyo82m-9x1c-k3j7-q0p5'],
+      ['the saved value is not a whole number', '1.5'],
+    ])('loads nothing when %s', async (_case, saved) => {
       mockGetItem.mockResolvedValue(saved);
-      const { secondaryCopySeed } = loadAdapters();
+      const { secondaryCopyOpenings } = loadAdapters();
 
-      await expect(secondaryCopySeed.loadOrCreate()).resolves.toBe(
-        secondaryCopySeed.sessionFallback,
-      );
-      expect(mockSetItem).toHaveBeenCalledTimes(1);
-      expect(mockSetItem).toHaveBeenCalledWith(
-        seedKey,
-        secondaryCopySeed.sessionFallback,
-      );
+      await expect(secondaryCopyOpenings.load()).resolves.toBeNull();
     });
 
-    it('falls back to the session seed when storage fails', async () => {
-      mockGetItem.mockRejectedValueOnce(new Error('read failed'));
-      const { secondaryCopySeed } = loadAdapters();
+    it('saves the number as text', async () => {
+      const { secondaryCopyOpenings } = loadAdapters();
 
-      await expect(secondaryCopySeed.loadOrCreate()).resolves.toBe(
-        secondaryCopySeed.sessionFallback,
-      );
+      await secondaryCopyOpenings.save(42);
 
-      mockSetItem.mockRejectedValueOnce(new Error('write failed'));
+      expect(mockSetItem).toHaveBeenCalledWith(openingKey, '42');
+    });
 
-      await expect(secondaryCopySeed.loadOrCreate()).resolves.toBe(
-        secondaryCopySeed.sessionFallback,
-      );
+    it('starts each installation at a whole number of its own', () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.123_456_789);
+      const { secondaryCopyOpenings } = loadAdapters();
+
+      expect(secondaryCopyOpenings.start).toBe(123_456);
+    });
+
+    it('starts screenshots from the same place every time', () => {
+      process.env[screenshotModeVariable] = 'true';
+      const { secondaryCopyOpenings } = loadAdapters();
+
+      expect(secondaryCopyOpenings.start).toBe(0);
     });
   });
 

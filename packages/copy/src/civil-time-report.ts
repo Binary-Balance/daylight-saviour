@@ -12,12 +12,9 @@ export interface HourCycleContext {
 }
 
 export interface SecondaryCopyInput {
-  readonly event: {
-    readonly direction: ChangeDirection;
-    readonly instant: string;
-  } | null;
-  readonly installationSeed: string;
-  readonly localDate: Pick<LocalDateTime, 'day' | 'month' | 'year'>;
+  readonly event: { readonly direction: ChangeDirection } | null;
+  // Counts app openings from a starting point of the app's choosing.
+  readonly opening: number;
   readonly phase: CivilTimeReportPhase;
   readonly status: DaylightSavingStatus;
   readonly zoneId: string;
@@ -701,12 +698,6 @@ function stableHash(value: string) {
   return hash >>> 0;
 }
 
-function localDayOrdinal(local: SecondaryCopyInput['localDate']) {
-  return Math.floor(
-    Date.UTC(local.year, local.month - 1, local.day) / 86_400_000,
-  );
-}
-
 function itemAt(items: readonly string[], index: number) {
   return items[((index % items.length) + items.length) % items.length]!;
 }
@@ -717,20 +708,30 @@ function eligibleLines(pool: SecondaryVariants, zoneId: string) {
     : [...pool.lines, ...pool.wholeHourLines];
 }
 
+// Catalogue order keeps similar lines together, so the pool is put in a fixed
+// shuffled order. Stepping through it one opening at a time shows every line
+// once before any repeats. Each line is hashed once: hashing inside the
+// comparison made selection slow enough to time out the coverage run.
+function lineForOpening(lines: readonly string[], opening: number) {
+  const shuffled = lines
+    .map((line) => ({ line, order: stableHash(line) }))
+    .sort((a, b) => a.order - b.order)
+    .map(({ line }) => line);
+  return itemAt(shuffled, opening);
+}
+
 function selectSecondaryCopy(input: SecondaryCopyInput) {
   if (
     input.phase !== 'ordinary' &&
     input.phase !== 'no-event' &&
     input.event !== null
   ) {
-    return itemAt(
+    return lineForOpening(
       eligibleLines(
         eventVariants[input.phase][input.event.direction],
         input.zoneId,
       ),
-      stableHash(
-        `${input.installationSeed}|${input.zoneId}|${input.event.instant}|${input.event.direction}|${input.phase}`,
-      ),
+      input.opening,
     );
   }
 
@@ -740,12 +741,13 @@ function selectSecondaryCopy(input: SecondaryCopyInput) {
       : input.status === 'Daylight saving time applies'
         ? daylightSavingVariants
         : standardTimeVariants;
-  const eligible = [
-    ...eligibleLines(broad, input.zoneId),
-    ...regionalVariants[regionalCatalogueFor(input.zoneId)],
-  ];
-  const seed = stableHash(`${input.installationSeed}|${input.zoneId}`);
-  return itemAt(eligible, seed + localDayOrdinal(input.localDate));
+  return lineForOpening(
+    [
+      ...eligibleLines(broad, input.zoneId),
+      ...regionalVariants[regionalCatalogueFor(input.zoneId)],
+    ],
+    input.opening,
+  );
 }
 
 const phaseLabels = {

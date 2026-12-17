@@ -34,9 +34,10 @@ MVP will ship in Australian English only. All interface strings, accessibility t
   pluralisation, formatting edges, selection determinism, eligibility, counts,
   and repetition rules; screen tests own behaviour, roles, actions, layout, and
   critical facts.
-- Deterministic secondary copy uses a local opaque seed plus Home Time Zone day,
-  zone, status, phase, and Change Event inputs. The seed is not derived from a
-  device identifier, transmitted, logged, or exposed in diagnostics; an
-  in-memory session fallback preserves factual UI if local persistence fails.
+- Secondary copy is selected from a locally stored opening number plus zone,
+  status, phase, and Change Event direction. The number moves on each time the
+  app is opened and starts at a random value, so it does not count openings. It
+  is not transmitted, logged, or exposed in diagnostics; if it cannot be
+  stored, the factual UI is unaffected.
 - Notification templates enter this catalogue only when corresponding
   notification journeys exist and can be reviewed end to end.

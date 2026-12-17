@@ -186,7 +186,7 @@ export function createStatusViewModel(
   zoneId: string,
   now: Date,
   uses24hourClock: boolean,
-  installationSeed: string,
+  secondaryCopyOpening: number,
   acknowledgedEventAt: string | null = null,
   notificationTap: ReviewedNotificationTap | null = null,
 ): StatusViewModel {
@@ -237,12 +237,8 @@ export function createStatusViewModel(
       phase: report.phase,
       phaseLabel: copy.civilTimeReport.phaseLabel(report.phase),
       secondaryLine: copy.civilTimeReport.secondary.select({
-        event:
-          event === null
-            ? null
-            : { direction: event.direction, instant: event.at },
-        installationSeed,
-        localDate: decision.localDateTime,
+        event: event === null ? null : { direction: event.direction },
+        opening: secondaryCopyOpening,
         phase: report.phase,
         status: decision.daylightSavingStatus,
         zoneId: decision.zoneId,

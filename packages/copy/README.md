@@ -65,33 +65,37 @@ Known error codes have exhaustive reviewed mappings. Unknown runtime values use
 a reviewed safe fallback. Raw exception messages remain diagnostic-only and are
 never passed to a rendered copy function.
 
-## Deterministic secondary copy
+## Secondary copy
 
-Secondary selection receives an opaque installation seed, Home Time Zone local
-date, canonical zone ID, Daylight Saving Status, Civil Time Report phase, and
-optional Change Event identity. The catalogue holds at least 400 lines: at
-least 80 for each broad status, 15 for each Change Event phase and direction,
-and 10 for each region. Ordinary and no-event pools add the eligible regional
-lines to the broad-status pool. Cycling by Home Time Zone date guarantees no
-repetition during 30 consecutive ordinary days while the eligible pool is
-unchanged. Event variants are eligible by proximity and direction and remain
-stable for an event phase.
+Secondary selection receives an opening number, the canonical zone ID,
+Daylight Saving Status, Civil Time Report phase, and the Change Event direction
+when there is one. The catalogue holds at least 400 lines: at least 80 for each
+broad status, 15 for each Change Event phase and direction, and 10 for each
+region. Ordinary and no-event pools add the eligible regional lines to the
+broad-status pool.
+
+Each opening number shows one line from the eligible pool, in a fixed shuffled
+order. Consecutive numbers never show the same line, and every eligible line
+shows once before any repeats. The line stays the same for an opening however
+long the app stays open. It changes only if the pool does: a new phase, status,
+direction or Home Time Zone.
 
 Each line states a fact first and must be true whenever its pool can show it.
 Lines that say the clocks move by an hour sit in a pool's `wholeHourLines`.
 Lord Howe Island moves its clocks 30 minutes, so it sees only `lines`, with
 lower minimums of 60 for each broad status and 8 for each Change Event pool.
 
-Mobile generates and stores the opaque seed locally. It is not derived from a
-device or account identifier, transmitted, logged, or included in diagnostics.
-If persistence fails, one opaque in-memory seed remains stable for the app
-session; copy variety never blocks saved Home Time Zone data or factual output.
+Mobile moves to the next opening number on launch and on each return from the
+background, and stores it locally. A new installation starts at a random
+number, so installations differ and the number does not count how often the app
+was opened. It is never transmitted, logged, or included in diagnostics. If it
+cannot be stored, a restart may repeat a line; copy variety never blocks saved
+Home Time Zone data or factual output.
 
 ## Tests
 
 Package tests own exact wording, interpolation, Australian-English date/time
 formatting, pluralisation, punctuation, error fallbacks, catalogue counts,
-regional and proximity eligibility, deterministic selection, and the 30-day
-repetition rule. Screen tests retain responsibility for roles, actions, layout,
-critical facts, and integration with the catalogue without becoming prose
-snapshots.
+regional and proximity eligibility, and the selection rules above. Screen tests
+retain responsibility for roles, actions, layout, critical facts, and
+integration with the catalogue without becoming prose snapshots.
