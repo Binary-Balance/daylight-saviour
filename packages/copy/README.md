@@ -80,7 +80,14 @@ shows once before any repeats. The line stays the same for an opening however
 long the app stays open. It changes only if the pool does: a new phase, status,
 direction or Home Time Zone.
 
-Each line states a fact first and must be true whenever its pool can show it.
+Each line must be true whenever its pool can show it. Where the screen already
+states the fact, in the status heading, the phase stamp or the Change Event
+card, a status or Change Event line is the joke alone. A line keeps an opening
+fact where the joke points back at it ("The chooks never left it.") or the
+screen does not state it ("Clocks are an hour ahead."). Regional lines keep
+theirs, because it sets up the joke. Notification copy always states the fact
+first, because a notification stands alone.
+
 Lines that say the clocks move by an hour sit in a pool's `wholeHourLines`.
 Lord Howe Island moves its clocks 30 minutes, so it sees only `lines`, with
 lower minimums of 60 for each broad status and 8 for each Change Event pool.
