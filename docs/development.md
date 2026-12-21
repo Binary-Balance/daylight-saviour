@@ -346,7 +346,9 @@ cannot enable it.
 [Maestro](https://maestro.mobile.dev) drives the app.
 `apps/mobile/screenshots/common/open-report.yaml` starts a fresh install,
 captures the zone search with the keyboard open, and opens the Civil Time
-Report for Sydney. Each other flow in
+Report for Sydney. The workflow's Android emulator runs in Sydney's time
+zone, so first launch suggests a Home Time Zone, as it does in Australia.
+Each other flow in
 `apps/mobile/screenshots/` runs the common flow and captures one or more
 screens with `takeScreenshot: ${PREFIX}-<screen-name>`, stopping as often as
 the largest text size needs. A screen reached from one already captured, such
