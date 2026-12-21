@@ -50,7 +50,7 @@ The reminder action first explains that one-week and one-day reminders will be e
 
 Copy is playful, ironic, and openly sceptical of daylight saving without sacrificing factual clarity. Presentation must feel deliberate and premium, not like a novelty demo.
 
-Facts come first and a dry joke second. A notification states its fact before the joke. On the main screen the facts sit above the secondary line, so that line may be the joke alone. Humour targets civil-time machinery and bureaucracy, never users or communities. Shipped copy and store metadata avoid profanity, unsupported health claims, and jokes inside literal accessibility labels or user-caused error states.
+Facts come first and a dry joke second. A notification leads with its fact, because it stands alone. On the main screen the facts sit above the secondary line, so that line may be the joke alone. Humour targets civil-time machinery and bureaucracy, never users or communities. Shipped copy and store metadata avoid profanity, unsupported health claims, and jokes inside literal accessibility labels or user-caused error states.
 
 Stable factual copy is paired with a large, reviewed catalogue of secondary lines. Eligible variants respond to status, Change Event direction, proximity, and respectful regional context. Selection changes with each opening of the app, shows every eligible line before repeating one, and uses a stricter catalogue for notifications. Time-zone logic never depends on copy selection.
 
