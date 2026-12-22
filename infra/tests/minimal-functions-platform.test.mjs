@@ -233,6 +233,7 @@ describe('minimal Functions platform Bicep module', () => {
       ),
       {
         applicationInsights: [1, 260],
+        dataCollectionRule: [3, 44],
         deploymentContainer: [3, 63],
         functionApp: [2, 60],
         functionPlan: [1, 60],
@@ -483,6 +484,47 @@ describe('minimal Functions platform Bicep module', () => {
         new RegExp(`variables\\('${roleVariableMatch[1]}'\\)`),
       );
     }
+  });
+
+  it('drops caller location before Application Insights rows are stored', () => {
+    const observability = resourcesOfType(
+      'Microsoft.Resources/deployments',
+    ).find(({ name }) => name === 'notification-platform-observability')
+      .properties.template;
+    const rule = oneResource('Microsoft.Insights/dataCollectionRules');
+    const [dataFlows] = rule.properties.copy;
+
+    assert.equal(rule.kind, 'WorkspaceTransforms');
+    assert.deepEqual(observability.variables.tablesWithCallerLocation, [
+      'AppAvailabilityResults',
+      'AppBrowserTimings',
+      'AppDependencies',
+      'AppEvents',
+      'AppExceptions',
+      'AppMetrics',
+      'AppPageViews',
+      'AppPerformanceCounters',
+      'AppRequests',
+      'AppTraces',
+    ]);
+    assert.equal(
+      dataFlows.count,
+      "[length(variables('tablesWithCallerLocation'))]",
+    );
+    assert.deepEqual(dataFlows.input, {
+      streams: [
+        "[format('Microsoft-Table-{0}', variables('tablesWithCallerLocation')[copyIndex('dataFlows')])]",
+      ],
+      destinations: ['workspace'],
+      transformKql:
+        'source | project-away ClientCity, ClientStateOrProvince, ClientCountryOrRegion',
+    });
+    // The rule does nothing until the workspace names it as its default.
+    assert.equal(
+      oneResource('Microsoft.OperationalInsights/workspaces').properties
+        .defaultDataCollectionRuleResourceId,
+      "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRuleName'))]",
+    );
   });
 
   it('routes supported platform diagnostics to Log Analytics', () => {

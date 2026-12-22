@@ -7,6 +7,7 @@ var resourceNames = {
   keyVault: 'sample-notify-vault'
   logAnalyticsWorkspace: 'sample-notify-logs'
   applicationInsights: 'sample-notify-insights'
+  dataCollectionRule: 'sample-notify-rule'
   runtimeIdentity: 'sample-notify-identity'
   deploymentContainer: 'deployment'
 }

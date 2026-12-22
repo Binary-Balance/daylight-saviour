@@ -16,7 +16,7 @@ names and an exact site hostname. The module outputs the Function App hostname.
 Inputs:
 
 - `location` — one Azure region for the platform.
-- `resourceNames` — caller-approved names for Function App, plan, Storage, Key Vault, Log Analytics, Application Insights, runtime identity, and deployment container.
+- `resourceNames` — caller-approved names for Function App, plan, Storage, Key Vault, Log Analytics, Application Insights, data collection rule, runtime identity, and deployment container.
 - `tags` — non-secret resource metadata.
 - `runtime` — Node.js runtime name and supported version (`22` or `24`).
 - `scale` — Flex Consumption memory (`512`, `2048`, or `4096` MB) and maximum scale-out (`1` through `1000`). No always-ready instances are created.
@@ -54,6 +54,7 @@ Bicep validates current Azure minimum and maximum lengths and rejects unknown fi
 - Function App: 2–60 alphanumeric characters or hyphens; start and end with alphanumeric.
 - Key Vault: 3–24 alphanumeric characters or hyphens; start with a letter and end with alphanumeric.
 - Log Analytics workspace: 4–63 alphanumeric characters or hyphens; start and end with alphanumeric.
+- Data collection rule: 3–44 alphanumeric characters or hyphens; start and end with alphanumeric. Azure's naming rules list no limit for this type, so the range is a cautious one.
 - Function plan, Application Insights, and runtime identity use Azure limits enforced at the interface; this module recommends lowercase alphanumeric names with hyphens for consistent portable compositions.
 
 Global names remain caller responsibility. Module never generates names or embeds environment identifiers.
@@ -71,6 +72,7 @@ Global names remain caller responsibility. Module never generates names or embed
   separate default-off gate for the owner-controlled Change Reminder test
   endpoint.
 - Function App logs, Key Vault audit events, and supported platform metrics route to Log Analytics. Application Insights local authentication is disabled.
+- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table that has them, so they are never stored. Rows stored before the rule was deployed keep theirs until they age out.
 
 Public endpoints remain enabled for this minimal stack. Private networking requires a separate module or deliberate extension because it changes Flex Consumption routing and deployment-storage requirements.
 
