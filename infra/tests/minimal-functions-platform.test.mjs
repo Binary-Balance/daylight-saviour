@@ -523,7 +523,7 @@ describe('minimal Functions platform Bicep module', () => {
       logAnalytics: [{ name: 'workspace', workspaceResourceId: workspaceId }],
     });
     assert.deepEqual(
-      observabilityTemplate().variables.applicationInsightsTables,
+      observabilityTemplate().variables.tablesWithCallerLocation,
       [
         'AppAvailabilityResults',
         'AppBrowserTimings',
@@ -539,11 +539,11 @@ describe('minimal Functions platform Bicep module', () => {
     );
     assert.equal(
       dataFlows.count,
-      "[length(variables('applicationInsightsTables'))]",
+      "[length(variables('tablesWithCallerLocation'))]",
     );
     assert.deepEqual(dataFlows.input, {
       streams: [
-        "[format('Microsoft-Table-{0}', variables('applicationInsightsTables')[copyIndex('dataFlows')])]",
+        "[format('Microsoft-Table-{0}', variables('tablesWithCallerLocation')[copyIndex('dataFlows')])]",
       ],
       destinations: ['workspace'],
       transformKql:
@@ -590,25 +590,33 @@ describe('minimal Functions platform Bicep module', () => {
   });
 
   it("keeps Application Insights tables for the caller's retention period", () => {
+    const workspace = observabilityTemplate().resources.find(
+      ({ type }) => type === 'Microsoft.OperationalInsights/workspaces',
+    );
     const tables = oneResource(
       'Microsoft.OperationalInsights/workspaces/tables',
     );
     const period = "[parameters('logRetentionDays')]";
+    // AppSystemEvents holds no location, so the location rule leaves it out.
+    const names =
+      "concat(variables('tablesWithCallerLocation'), createArray('AppSystemEvents'))";
 
     assert.ok(!('condition' in tables));
+    assert.equal(tables.apiVersion, workspace.apiVersion);
+    assert.deepEqual(tables.dependsOn, [workspaceId]);
     assert.deepEqual(tables.copy, {
       name: 'applicationInsightsTableRetention',
-      count: "[length(variables('applicationInsightsTables'))]",
+      count: `[length(${names})]`,
     });
     assert.equal(
       tables.name,
-      "[format('{0}/{1}', parameters('logAnalyticsWorkspaceName'), variables('applicationInsightsTables')[copyIndex()])]",
+      `[format('{0}/{1}', parameters('logAnalyticsWorkspaceName'), ${names}[copyIndex()])]`,
     );
-    // Without the total, Azure keeps rows in long-term retention to day 90.
     assert.deepEqual(tables.properties, {
       retentionInDays: period,
       totalRetentionInDays: period,
     });
+    assert.equal(workspace.properties, "[variables('workspaceProperties')]");
     assert.equal(
       observabilityTemplate().variables.workspaceProperties.retentionInDays,
       period,

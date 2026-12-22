@@ -7,10 +7,9 @@ param logAnalyticsWorkspaceName string
 param logRetentionDays int
 param tags object
 
-// Every Application Insights table that takes its rows straight from the
-// component. Each carries a city, state and country, and keeps its rows for
-// 90 days unless told otherwise.
-var applicationInsightsTables = [
+// Every Application Insights table that carries a city, state and country
+// and takes its rows straight from the component.
+var tablesWithCallerLocation = [
   'AppAvailabilityResults'
   'AppBrowserTimings'
   'AppDependencies'
@@ -60,7 +59,7 @@ resource callerLocationRemoval 'Microsoft.Insights/dataCollectionRules@2023-03-1
       ]
     }
     dataFlows: [
-      for table in applicationInsightsTables: {
+      for table in tablesWithCallerLocation: {
         streams: ['Microsoft-Table-${table}']
         destinations: ['workspace']
         transformKql: 'source | project-away ClientCity, ClientStateOrProvince, ClientCountryOrRegion'
@@ -86,10 +85,11 @@ module callerLocationRemovalLink './workspace-rule-link.bicep' = {
 }
 
 // Application Insights tables ignore a workspace retention below 90 days, so
-// each is told the period itself. Total retention is set too, or Azure would
-// keep the rows in long-term retention until day 90.
+// each is told the period itself. AppSystemEvents has no location columns but
+// keeps its rows as long. Total retention is set too, so long-term retention
+// cannot outlast the period.
 resource applicationInsightsTableRetention 'Microsoft.OperationalInsights/workspaces/tables@2023-09-01' = [
-  for table in applicationInsightsTables: {
+  for table in concat(tablesWithCallerLocation, ['AppSystemEvents']): {
     parent: logAnalyticsWorkspace
     name: table
     properties: {
