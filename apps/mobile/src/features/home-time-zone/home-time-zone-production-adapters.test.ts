@@ -156,6 +156,19 @@ describe('productionHomeTimeZoneAdapters', () => {
         expect(localization.read()).toEqual({ timeZone, uses24hourClock });
       },
     );
+
+    it('reports Sydney in screenshots whatever the device says', () => {
+      process.env[screenshotModeVariable] = 'true';
+      mockGetCalendars.mockReturnValue([
+        { timeZone: 'UTC', uses24hourClock: true },
+      ]);
+      const { localization } = loadAdapters();
+
+      expect(localization.read()).toEqual({
+        timeZone: 'Australia/Sydney',
+        uses24hourClock: true,
+      });
+    });
   });
 
   describe('secondary copy opening number', () => {
