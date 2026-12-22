@@ -42,7 +42,11 @@ export const productionHomeTimeZoneAdapters: HomeTimeZoneAdapters = {
     read: () => {
       const calendar = getCalendars()[0];
       return {
-        timeZone: calendar?.timeZone ?? null,
+        // Capture devices sit outside Australia, where first launch shows a
+        // notice instead of the suggestion an Australian user sees.
+        timeZone: screenshotModeEnabled()
+          ? 'Australia/Sydney'
+          : (calendar?.timeZone ?? null),
         uses24hourClock: calendar?.uses24hourClock ?? null,
       };
     },
