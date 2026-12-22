@@ -6,14 +6,14 @@ appId: au.com.binarybalance.daylightsaviour
 # A development build loads its bundle from Metro. The first bundle has taken
 # up to 11 minutes on a hosted macOS runner.
 - extendedWaitUntil:
-    visible: 'Choose another region|Choose Home Time Zone'
+    visible: 'Suggested Home Time Zone'
     timeout: 900000
-# The device's own time zone decides which of the two screens appears.
-- runFlow:
-    when:
-      visible: 'Choose another region'
-    commands:
-      - tapOn: 'Choose another region'
+# Screenshot mode always suggests Sydney. At the largest iOS text size the
+# button is below the screen, where Maestro cannot see it.
+- scrollUntilVisible:
+    element: 'Choose another region'
+    timeout: 60000
+- tapOn: 'Choose another region'
 # At the largest iOS text size the heading and suggested zone can fill the
 # screen.
 - scrollUntilVisible:
