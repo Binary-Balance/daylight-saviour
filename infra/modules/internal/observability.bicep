@@ -70,7 +70,8 @@ resource callerLocationRemoval 'Microsoft.Insights/dataCollectionRules@2023-03-1
 
 // Azure refuses the link when a workspace is created, and the rule must exist
 // before it is linked, so the workspace is written a second time. On a later
-// deployment the first write omits the link and Azure keeps it.
+// deployment the first write omits the link. Azure kept it when tested in
+// December 2026, and this write sets it again either way.
 module callerLocationRemovalLink './workspace-rule-link.bicep' = {
   name: 'notification-platform-workspace-rule-link'
   params: {

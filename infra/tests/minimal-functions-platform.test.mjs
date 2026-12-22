@@ -58,7 +58,11 @@ function computeTemplate() {
 function observability() {
   return resourcesOfType('Microsoft.Resources/deployments').find(
     ({ name }) => name === 'notification-platform-observability',
-  ).properties.template;
+  );
+}
+
+function observabilityTemplate() {
+  return observability().properties.template;
 }
 
 const workspaceId =
@@ -503,21 +507,28 @@ describe('minimal Functions platform Bicep module', () => {
 
     assert.equal(rule.kind, 'WorkspaceTransforms');
     assert.equal(rule.name, "[parameters('dataCollectionRuleName')]");
+    assert.equal(
+      observability().properties.parameters.dataCollectionRuleName.value,
+      "[parameters('resourceNames').dataCollectionRule]",
+    );
     assert.deepEqual(rule.properties.destinations, {
       logAnalytics: [{ name: 'workspace', workspaceResourceId: workspaceId }],
     });
-    assert.deepEqual(observability().variables.tablesWithCallerLocation, [
-      'AppAvailabilityResults',
-      'AppBrowserTimings',
-      'AppDependencies',
-      'AppEvents',
-      'AppExceptions',
-      'AppMetrics',
-      'AppPageViews',
-      'AppPerformanceCounters',
-      'AppRequests',
-      'AppTraces',
-    ]);
+    assert.deepEqual(
+      observabilityTemplate().variables.tablesWithCallerLocation,
+      [
+        'AppAvailabilityResults',
+        'AppBrowserTimings',
+        'AppDependencies',
+        'AppEvents',
+        'AppExceptions',
+        'AppMetrics',
+        'AppPageViews',
+        'AppPerformanceCounters',
+        'AppRequests',
+        'AppTraces',
+      ],
+    );
     assert.equal(
       dataFlows.count,
       "[length(variables('tablesWithCallerLocation'))]",
@@ -533,7 +544,7 @@ describe('minimal Functions platform Bicep module', () => {
   });
 
   it('links the rule in a second workspace write, after the rule exists', () => {
-    const { resources, variables } = observability();
+    const { resources, variables } = observabilityTemplate();
     const firstWrite = resources.find(
       ({ type }) => type === 'Microsoft.OperationalInsights/workspaces',
     );
@@ -548,19 +559,26 @@ describe('minimal Functions platform Bicep module', () => {
     );
 
     assert.deepEqual(link.dependsOn, [ruleId]);
-    assert.equal(
-      link.properties.parameters.name.value,
-      "[parameters('logAnalyticsWorkspaceName')]",
-    );
-    // The second write repeats every property so it changes only the link.
-    assert.equal(
-      link.properties.parameters.properties.value,
-      `[union(variables('workspaceProperties'), createObject('defaultDataCollectionRuleResourceId', ${ruleId.slice(1, -1)}))]`,
-    );
-    assert.equal(
-      link.properties.template.resources[0].properties,
-      "[parameters('properties')]",
-    );
+    assert.ok(!('condition' in link));
+    // The second write repeats the first so it changes only the link.
+    assert.deepEqual(link.properties.parameters, {
+      location: { value: firstWrite.location },
+      name: { value: firstWrite.name },
+      properties: {
+        value: `[union(variables('workspaceProperties'), createObject('defaultDataCollectionRuleResourceId', ${ruleId.slice(1, -1)}))]`,
+      },
+      tags: { value: firstWrite.tags },
+    });
+    assert.deepEqual(link.properties.template.resources, [
+      {
+        type: firstWrite.type,
+        apiVersion: firstWrite.apiVersion,
+        name: "[parameters('name')]",
+        location: "[parameters('location')]",
+        tags: "[parameters('tags')]",
+        properties: "[parameters('properties')]",
+      },
+    ]);
   });
 
   it('routes supported platform diagnostics to Log Analytics', () => {

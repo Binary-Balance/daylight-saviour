@@ -72,10 +72,18 @@ Global names remain caller responsibility. Module never generates names or embed
   separate default-off gate for the owner-controlled Change Reminder test
   endpoint.
 - Function App logs, Key Vault audit events, and supported platform metrics route to Log Analytics. Application Insights local authentication is disabled.
-- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table the component writes to, so they are stored empty. Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. A later deployment keeps the link throughout. On a new workspace the rule works as soon as the deployment finishes. A workspace that already receives telemetry keeps storing them for a while after the rule is first linked: Microsoft says to allow about 30 minutes. Rows stored before then keep their location until they age out.
-- A workspace restored after deletion refuses the rule for a minute or two, so the first deployment after a restore fails with `InvalidOutputTable`. Deploy again. A workspace deleted with its link in place also refuses Application Insights telemetry until some minutes after the rule is back, so no row is stored with a location in between.
+- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table the component writes to, so they are stored empty. [Deploying the location rule](#deploying-the-location-rule) covers its limits.
 
 Public endpoints remain enabled for this minimal stack. Private networking requires a separate module or deliberate extension because it changes Flex Consumption routing and deployment-storage requirements.
+
+### Deploying the location rule
+
+Azure documents little of this. It is what test deployments showed on 22 December 2026, so check again if a deployment behaves differently.
+
+- Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. The first write omits the link. On a later deployment Azure kept the link through that write, and every deployment ends by setting it.
+- A new workspace stored no location once its first deployment finished. A workspace already receiving telemetry kept storing it for 15 minutes after the rule was first linked; Microsoft says a new rule can take up to an hour. Rows stored before then keep their location until they age out.
+- A workspace restored after deletion refused the rule for a minute or two, so the first deployment after a restore failed with `InvalidOutputTable` and the second succeeded. A workspace deleted with its link in place also refused Application Insights telemetry until some minutes after the rule was back.
+- A deployment that deleted the rule also cleared the workspace's link, and telemetry kept arriving.
 
 ## Caller-owned secret access
 
