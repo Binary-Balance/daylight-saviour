@@ -56,25 +56,16 @@ export const exceptions = [
     dependents: minimatchDependents,
   },
   {
-    name: 'glob',
-    url: 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
-    severity: 'moderate',
-    nodes: [
-      'node_modules/@jest/reporters/node_modules/glob',
-      'node_modules/jest-config/node_modules/glob',
-      'node_modules/jest-runtime/node_modules/glob',
-      'node_modules/test-exclude/node_modules/glob',
-    ],
-    dependents: [
-      'node_modules/@expo/cli',
-      'node_modules/@expo/config',
-      'node_modules/@expo/config-plugins',
-      'node_modules/@expo/metro-config',
-      'node_modules/@jest/reporters',
-      'node_modules/jest-config',
-      'node_modules/jest-runtime',
-      'node_modules/test-exclude',
-    ],
+    name: 'parse5',
+    url: 'https://github.com/advisories/GHSA-wp8c-jm64-5g84',
+    severity: 'high',
+    dependents: ['node_modules/@types/jsdom', 'node_modules/jsdom'],
+  },
+  {
+    name: 'plist',
+    url: 'https://github.com/advisories/GHSA-rwwr-mcmf-whxp',
+    severity: 'high',
+    dependents: ['node_modules/simple-plist'],
   },
 ];
 const severities = new Set(['moderate', 'high', 'critical']);
