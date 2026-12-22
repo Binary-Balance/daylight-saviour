@@ -55,6 +55,21 @@ function computeTemplate() {
   return compute().properties.template;
 }
 
+function observability() {
+  return resourcesOfType('Microsoft.Resources/deployments').find(
+    ({ name }) => name === 'notification-platform-observability',
+  );
+}
+
+function observabilityTemplate() {
+  return observability().properties.template;
+}
+
+const workspaceId =
+  "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]";
+const ruleId =
+  "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRuleName'))]";
+
 describe('minimal Functions platform Bicep module', () => {
   it('keeps one small environment-independent interface', () => {
     assert.deepEqual(Object.keys(compiledTemplate.parameters).sort(), [
@@ -233,6 +248,7 @@ describe('minimal Functions platform Bicep module', () => {
       ),
       {
         applicationInsights: [1, 260],
+        dataCollectionRule: [1, 64],
         deploymentContainer: [3, 63],
         functionApp: [2, 60],
         functionPlan: [1, 60],
@@ -483,6 +499,94 @@ describe('minimal Functions platform Bicep module', () => {
         new RegExp(`variables\\('${roleVariableMatch[1]}'\\)`),
       );
     }
+  });
+
+  it('drops caller location before Application Insights rows are stored', () => {
+    const rule = oneResource('Microsoft.Insights/dataCollectionRules');
+    const [dataFlows] = rule.properties.copy;
+
+    assert.equal(rule.kind, 'WorkspaceTransforms');
+    assert.ok(!('condition' in rule));
+    assert.equal(rule.location, "[parameters('location')]");
+    // The rule only covers telemetry the component sends to its workspace.
+    assert.equal(
+      oneResource('Microsoft.Insights/components').properties
+        .WorkspaceResourceId,
+      workspaceId,
+    );
+    assert.equal(rule.name, "[parameters('dataCollectionRuleName')]");
+    assert.equal(
+      observability().properties.parameters.dataCollectionRuleName.value,
+      "[parameters('resourceNames').dataCollectionRule]",
+    );
+    assert.deepEqual(rule.properties.destinations, {
+      logAnalytics: [{ name: 'workspace', workspaceResourceId: workspaceId }],
+    });
+    assert.deepEqual(
+      observabilityTemplate().variables.tablesWithCallerLocation,
+      [
+        'AppAvailabilityResults',
+        'AppBrowserTimings',
+        'AppDependencies',
+        'AppEvents',
+        'AppExceptions',
+        'AppMetrics',
+        'AppPageViews',
+        'AppPerformanceCounters',
+        'AppRequests',
+        'AppTraces',
+      ],
+    );
+    assert.equal(
+      dataFlows.count,
+      "[length(variables('tablesWithCallerLocation'))]",
+    );
+    assert.deepEqual(dataFlows.input, {
+      streams: [
+        "[format('Microsoft-Table-{0}', variables('tablesWithCallerLocation')[copyIndex('dataFlows')])]",
+      ],
+      destinations: ['workspace'],
+      transformKql:
+        'source | project-away ClientCity, ClientStateOrProvince, ClientCountryOrRegion',
+    });
+  });
+
+  it('links the rule in a second workspace write, after the rule exists', () => {
+    const { resources, variables } = observabilityTemplate();
+    const firstWrite = resources.find(
+      ({ type }) => type === 'Microsoft.OperationalInsights/workspaces',
+    );
+    const link = resources.find(
+      ({ name }) => name === 'notification-platform-workspace-rule-link',
+    );
+
+    // Azure refuses a link when a workspace is created.
+    assert.equal(firstWrite.properties, "[variables('workspaceProperties')]");
+    assert.ok(
+      !('defaultDataCollectionRuleResourceId' in variables.workspaceProperties),
+    );
+
+    assert.deepEqual(link.dependsOn, [ruleId]);
+    assert.ok(!('condition' in link));
+    // The second write repeats the first so it changes only the link.
+    assert.deepEqual(link.properties.parameters, {
+      location: { value: firstWrite.location },
+      name: { value: firstWrite.name },
+      properties: {
+        value: `[union(variables('workspaceProperties'), createObject('defaultDataCollectionRuleResourceId', ${ruleId.slice(1, -1)}))]`,
+      },
+      tags: { value: firstWrite.tags },
+    });
+    assert.deepEqual(link.properties.template.resources, [
+      {
+        type: firstWrite.type,
+        apiVersion: firstWrite.apiVersion,
+        name: "[parameters('name')]",
+        location: "[parameters('location')]",
+        tags: "[parameters('tags')]",
+        properties: "[parameters('properties')]",
+      },
+    ]);
   });
 
   it('routes supported platform diagnostics to Log Analytics', () => {

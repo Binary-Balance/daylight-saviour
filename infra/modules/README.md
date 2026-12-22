@@ -16,7 +16,7 @@ names and an exact site hostname. The module outputs the Function App hostname.
 Inputs:
 
 - `location` — one Azure region for the platform.
-- `resourceNames` — caller-approved names for Function App, plan, Storage, Key Vault, Log Analytics, Application Insights, runtime identity, and deployment container.
+- `resourceNames` — caller-approved names for Function App, plan, Storage, Key Vault, Log Analytics, Application Insights, data collection rule, runtime identity, and deployment container.
 - `tags` — non-secret resource metadata.
 - `runtime` — Node.js runtime name and supported version (`22` or `24`).
 - `scale` — Flex Consumption memory (`512`, `2048`, or `4096` MB) and maximum scale-out (`1` through `1000`). No always-ready instances are created.
@@ -54,6 +54,7 @@ Bicep validates current Azure minimum and maximum lengths and rejects unknown fi
 - Function App: 2–60 alphanumeric characters or hyphens; start and end with alphanumeric.
 - Key Vault: 3–24 alphanumeric characters or hyphens; start with a letter and end with alphanumeric.
 - Log Analytics workspace: 4–63 alphanumeric characters or hyphens; start and end with alphanumeric.
+- Data collection rule: 1–64 characters, the limit Azure enforces. Azure documents no character rule for it, so keep to alphanumeric characters and hyphens.
 - Function plan, Application Insights, and runtime identity use Azure limits enforced at the interface; this module recommends lowercase alphanumeric names with hyphens for consistent portable compositions.
 
 Global names remain caller responsibility. Module never generates names or embeds environment identifiers.
@@ -71,8 +72,18 @@ Global names remain caller responsibility. Module never generates names or embed
   separate default-off gate for the owner-controlled Change Reminder test
   endpoint.
 - Function App logs, Key Vault audit events, and supported platform metrics route to Log Analytics. Application Insights local authentication is disabled.
+- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table the component writes to, so they are stored empty. [Deploying the location rule](#deploying-the-location-rule) covers its limits.
 
 Public endpoints remain enabled for this minimal stack. Private networking requires a separate module or deliberate extension because it changes Flex Consumption routing and deployment-storage requirements.
+
+### Deploying the location rule
+
+Azure documents little of this. It is what test deployments showed on 22 December 2026, so check again if a deployment behaves differently.
+
+- Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. The first write omits the link. On a later deployment Azure kept the link through that write, and every deployment ends by setting it. If Azure stopped keeping it, rows arriving between the two writes, and until the rule took effect again, would keep their location.
+- A new workspace stored no location once its first deployment finished. A workspace already receiving telemetry kept storing it for 15 minutes after the rule was first linked; Microsoft says a new rule can take up to an hour. Rows stored before then keep their location until they age out.
+- A workspace restored after deletion refused the rule for a minute or two, so the first deployment after a restore failed with `InvalidOutputTable` and the second succeeded. A workspace deleted with its link in place also refused Application Insights telemetry until some minutes after the rule was back.
+- A deployment that deleted the rule also cleared the workspace's link, and telemetry kept arriving.
 
 ## Caller-owned secret access
 

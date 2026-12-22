@@ -26,6 +26,10 @@ type PlatformResourceNames = {
   @maxLength(260)
   applicationInsights: string
 
+  @minLength(1)
+  @maxLength(64)
+  dataCollectionRule: string
+
   @minLength(3)
   @maxLength(128)
   runtimeIdentity: string
@@ -162,6 +166,7 @@ module observability './internal/observability.bicep' = {
   name: 'notification-platform-observability'
   params: {
     applicationInsightsName: resourceNames.applicationInsights
+    dataCollectionRuleName: resourceNames.dataCollectionRule
     location: location
     logAnalyticsWorkspaceName: resourceNames.logAnalyticsWorkspace
     logRetentionDays: security.logRetentionDays
