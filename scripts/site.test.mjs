@@ -94,6 +94,7 @@ test('the policy explains deletion, inactivity, operational records and private 
     '12 months',
     '24 months',
     '30 days',
+    'request logs',
     'developer contact',
     'Firebase Cloud Messaging',
     'Apple Push Notification',
