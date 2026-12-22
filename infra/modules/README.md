@@ -80,7 +80,7 @@ Public endpoints remain enabled for this minimal stack. Private networking requi
 
 Azure documents little of this. It is what test deployments showed on 22 December 2026, so check again if a deployment behaves differently.
 
-- Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. The first write omits the link. On a later deployment Azure kept the link through that write, and every deployment ends by setting it.
+- Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. The first write omits the link. On a later deployment Azure kept the link through that write, and every deployment ends by setting it. If Azure stopped keeping it, rows arriving between the two writes, and until the rule took effect again, would keep their location.
 - A new workspace stored no location once its first deployment finished. A workspace already receiving telemetry kept storing it for 15 minutes after the rule was first linked; Microsoft says a new rule can take up to an hour. Rows stored before then keep their location until they age out.
 - A workspace restored after deletion refused the rule for a minute or two, so the first deployment after a restore failed with `InvalidOutputTable` and the second succeeded. A workspace deleted with its link in place also refused Application Insights telemetry until some minutes after the rule was back.
 - A deployment that deleted the rule also cleared the workspace's link, and telemetry kept arriving.

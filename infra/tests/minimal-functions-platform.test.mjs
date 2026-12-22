@@ -506,6 +506,14 @@ describe('minimal Functions platform Bicep module', () => {
     const [dataFlows] = rule.properties.copy;
 
     assert.equal(rule.kind, 'WorkspaceTransforms');
+    assert.ok(!('condition' in rule));
+    assert.equal(rule.location, "[parameters('location')]");
+    // The rule only covers telemetry the component sends to its workspace.
+    assert.equal(
+      oneResource('Microsoft.Insights/components').properties
+        .WorkspaceResourceId,
+      workspaceId,
+    );
     assert.equal(rule.name, "[parameters('dataCollectionRuleName')]");
     assert.equal(
       observability().properties.parameters.dataCollectionRuleName.value,
