@@ -84,6 +84,21 @@ module callerLocationRemovalLink './workspace-rule-link.bicep' = {
   }
 }
 
+// Application Insights tables ignore a workspace retention below 90 days, so
+// each is told the period itself. AppSystemEvents has no location columns but
+// keeps its rows as long. Total retention is set too, so long-term retention
+// cannot outlast the period.
+resource applicationInsightsTableRetention 'Microsoft.OperationalInsights/workspaces/tables@2023-09-01' = [
+  for table in concat(tablesWithCallerLocation, ['AppSystemEvents']): {
+    parent: logAnalyticsWorkspace
+    name: table
+    properties: {
+      retentionInDays: logRetentionDays
+      totalRetentionInDays: logRetentionDays
+    }
+  }
+]
+
 resource applicationInsights 'Microsoft.Insights/components@2020-02-02' = {
   name: applicationInsightsName
   location: location

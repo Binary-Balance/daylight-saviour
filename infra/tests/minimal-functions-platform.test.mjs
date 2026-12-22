@@ -589,6 +589,44 @@ describe('minimal Functions platform Bicep module', () => {
     ]);
   });
 
+  it("keeps Application Insights tables for the caller's retention period", () => {
+    const workspace = observabilityTemplate().resources.find(
+      ({ type }) => type === 'Microsoft.OperationalInsights/workspaces',
+    );
+    const tables = oneResource(
+      'Microsoft.OperationalInsights/workspaces/tables',
+    );
+    const period = "[parameters('logRetentionDays')]";
+    // AppSystemEvents holds no location, so the location rule leaves it out.
+    const names =
+      "concat(variables('tablesWithCallerLocation'), createArray('AppSystemEvents'))";
+
+    assert.ok(!('condition' in tables));
+    assert.equal(tables.apiVersion, workspace.apiVersion);
+    assert.deepEqual(tables.dependsOn, [workspaceId]);
+    assert.deepEqual(tables.copy, {
+      name: 'applicationInsightsTableRetention',
+      count: `[length(${names})]`,
+    });
+    assert.equal(
+      tables.name,
+      `[format('{0}/{1}', parameters('logAnalyticsWorkspaceName'), ${names}[copyIndex()])]`,
+    );
+    assert.deepEqual(tables.properties, {
+      retentionInDays: period,
+      totalRetentionInDays: period,
+    });
+    assert.equal(workspace.properties, "[variables('workspaceProperties')]");
+    assert.equal(
+      observabilityTemplate().variables.workspaceProperties.retentionInDays,
+      period,
+    );
+    assert.equal(
+      observability().properties.parameters.logRetentionDays.value,
+      "[parameters('security').logRetentionDays]",
+    );
+  });
+
   it('routes supported platform diagnostics to Log Analytics', () => {
     const diagnostics = resourcesOfType(
       'Microsoft.Insights/diagnosticSettings',
