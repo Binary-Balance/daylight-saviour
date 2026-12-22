@@ -67,7 +67,7 @@ requires. Remove this exception when Router adopts a compatible patched parser.
 `expo-router` 58.0.28 no longer depends on `query-string`, so an Expo 58 upgrade
 would do this.
 
-Three more advisories have no compatible patched release. They affect only
+Four more advisories have no compatible patched release. They affect only
 build, test and lint tooling, and none of these packages appears in the
 exported web or Android bundle:
 
@@ -84,14 +84,21 @@ exported web or Android bundle:
   packages. The root 3.1.5 copy, used by ESLint and Jest, is outside both
   advisories.
 
-- `glob` 7.2.3, nested under Jest 29's `@jest/reporters`, `jest-config`,
-  `jest-runtime` and `test-exclude`
-  ([GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)):
-  an absolute `ignore` pattern is skipped when the `root` or `cwd` path
-  contains braces. Only `test-exclude` passes `ignore`, with coverage
-  exclusions from repository configuration and the repository as `cwd`; the
-  worst case is a wrong coverage file list. Version 14.0.6 is patched, but
-  these packages require glob 7.
+- `parse5` 7.3.0, required by `jsdom` 20 and `@types/jsdom`
+  ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)):
+  two low surrogates in a row make the parser throw. `jest-expo` installs
+  `jsdom` for its web presets. The tests here use its default preset, which
+  never loads `jsdom`. Version 8.1.1 is patched, but `jsdom` 20 requires
+  `parse5` 7, and `jest-expo` 57 requires the Jest 29 environment that brings
+  `jsdom` 20.
+
+- `plist` 3.1.1, required by `simple-plist`, which Expo's config plugins reach
+  through `xcode`
+  ([GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)):
+  a crafted binary property list makes `parseBinary` exhaust memory. The 3.1.1
+  copy has no `parseBinary`: it parses only XML property lists, and
+  `simple-plist` reads binary ones with `bplist-parser`. Version 5.0.1 is
+  patched, but the latest `simple-plist` requires `plist` 3.
 
 Remove each exception when its dependents accept a patched release.
 
