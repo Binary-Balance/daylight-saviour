@@ -20,7 +20,7 @@ Inputs:
 - `tags` — non-secret resource metadata.
 - `runtime` — Node.js runtime name and supported version (`22` or `24`).
 - `scale` — Flex Consumption memory (`512`, `2048`, or `4096` MB) and maximum scale-out (`1` through `1000`). No always-ready instances are created.
-- `security` — Key Vault soft-delete and Log Analytics retention periods. Other security controls are fixed invariants.
+- `security` — Key Vault soft-delete and log retention periods. The log period covers the workspace and each Application Insights table; see [Changing log retention](#changing-log-retention). Other security controls are fixed invariants.
 - `buildVersion` — non-secret build identifier exposed by `/health`.
 - `fcm` — optional caller-supplied keyless federation settings: Entra assertion
   audience, Google workload identity provider resource, exact service-account
@@ -84,6 +84,14 @@ Azure documents little of this. It is what test deployments showed on 22 Decembe
 - A new workspace stored no location once its first deployment finished. A workspace already receiving telemetry kept storing it for 15 minutes after the rule was first linked; Microsoft says a new rule can take up to an hour. Rows stored before then keep their location until they age out.
 - A workspace restored after deletion refused the rule for a minute or two, so the first deployment after a restore failed with `InvalidOutputTable` and the second succeeded. A workspace deleted with its link in place also refused Application Insights telemetry until some minutes after the rule was back.
 - A deployment that deleted the rule also cleared the workspace's link, and telemetry kept arriving.
+
+### Changing log retention
+
+`security.logRetentionDays` sets the workspace's period, and the retention and total retention of each Application Insights table. Left alone, those tables keep rows for 90 days whatever the workspace says. Microsoft's [retention page](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-retention-configure) gives the first point below. Test deployments on 22 December 2026 showed the rest.
+
+- Shortening a table's period does not remove rows at once. Microsoft says Azure waits 30 days before removing them, and that a workspace set to 30 days might keep rows for 31.
+- Every what-if lists the ten tables as modified, because it compares `plan` and `schema` values that Azure sets and the module does not. Only a change to `retentionInDays` or `totalRetentionInDays` is real.
+- A deployment stack that deleted the tables it no longer managed returned them to 90 days. One that detached them left the period as set.
 
 ## Caller-owned secret access
 

@@ -523,7 +523,7 @@ describe('minimal Functions platform Bicep module', () => {
       logAnalytics: [{ name: 'workspace', workspaceResourceId: workspaceId }],
     });
     assert.deepEqual(
-      observabilityTemplate().variables.tablesWithCallerLocation,
+      observabilityTemplate().variables.applicationInsightsTables,
       [
         'AppAvailabilityResults',
         'AppBrowserTimings',
@@ -539,11 +539,11 @@ describe('minimal Functions platform Bicep module', () => {
     );
     assert.equal(
       dataFlows.count,
-      "[length(variables('tablesWithCallerLocation'))]",
+      "[length(variables('applicationInsightsTables'))]",
     );
     assert.deepEqual(dataFlows.input, {
       streams: [
-        "[format('Microsoft-Table-{0}', variables('tablesWithCallerLocation')[copyIndex('dataFlows')])]",
+        "[format('Microsoft-Table-{0}', variables('applicationInsightsTables')[copyIndex('dataFlows')])]",
       ],
       destinations: ['workspace'],
       transformKql:
@@ -587,6 +587,36 @@ describe('minimal Functions platform Bicep module', () => {
         properties: "[parameters('properties')]",
       },
     ]);
+  });
+
+  it("keeps Application Insights tables for the caller's retention period", () => {
+    const tables = oneResource(
+      'Microsoft.OperationalInsights/workspaces/tables',
+    );
+    const period = "[parameters('logRetentionDays')]";
+
+    assert.ok(!('condition' in tables));
+    assert.deepEqual(tables.copy, {
+      name: 'applicationInsightsTableRetention',
+      count: "[length(variables('applicationInsightsTables'))]",
+    });
+    assert.equal(
+      tables.name,
+      "[format('{0}/{1}', parameters('logAnalyticsWorkspaceName'), variables('applicationInsightsTables')[copyIndex()])]",
+    );
+    // Without the total, Azure keeps rows in long-term retention to day 90.
+    assert.deepEqual(tables.properties, {
+      retentionInDays: period,
+      totalRetentionInDays: period,
+    });
+    assert.equal(
+      observabilityTemplate().variables.workspaceProperties.retentionInDays,
+      period,
+    );
+    assert.equal(
+      observability().properties.parameters.logRetentionDays.value,
+      "[parameters('security').logRetentionDays]",
+    );
   });
 
   it('routes supported platform diagnostics to Log Analytics', () => {
