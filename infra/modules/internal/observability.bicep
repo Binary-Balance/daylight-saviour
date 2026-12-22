@@ -7,7 +7,8 @@ param logAnalyticsWorkspaceName string
 param logRetentionDays int
 param tags object
 
-// Every Application Insights table with a city, state and country column.
+// Every Application Insights table that carries a city, state and country
+// and takes its rows straight from the component.
 var tablesWithCallerLocation = [
   'AppAvailabilityResults'
   'AppBrowserTimings'
@@ -21,27 +22,23 @@ var tablesWithCallerLocation = [
   'AppTraces'
 ]
 
+var workspaceProperties = {
+  features: {
+    enableLogAccessUsingOnlyResourcePermissions: true
+  }
+  publicNetworkAccessForIngestion: 'Enabled'
+  publicNetworkAccessForQuery: 'Enabled'
+  retentionInDays: logRetentionDays
+  sku: {
+    name: 'PerGB2018'
+  }
+}
+
 resource logAnalyticsWorkspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   name: logAnalyticsWorkspaceName
   location: location
   tags: tags
-  properties: {
-    // The rule needs the workspace's ID and the workspace needs the rule's, so
-    // this side is built from the name to avoid a cycle.
-    defaultDataCollectionRuleResourceId: resourceId(
-      'Microsoft.Insights/dataCollectionRules',
-      dataCollectionRuleName
-    )
-    features: {
-      enableLogAccessUsingOnlyResourcePermissions: true
-    }
-    publicNetworkAccessForIngestion: 'Enabled'
-    publicNetworkAccessForQuery: 'Enabled'
-    retentionInDays: logRetentionDays
-    sku: {
-      name: 'PerGB2018'
-    }
-  }
+  properties: workspaceProperties
 }
 
 // Application Insights works out a city, state and country from each caller's
@@ -68,6 +65,21 @@ resource callerLocationRemoval 'Microsoft.Insights/dataCollectionRules@2023-03-1
         transformKql: 'source | project-away ClientCity, ClientStateOrProvince, ClientCountryOrRegion'
       }
     ]
+  }
+}
+
+// Azure refuses the link when a workspace is created, and the rule must exist
+// before it is linked, so the workspace is written a second time. On a later
+// deployment the first write omits the link and Azure keeps it.
+module callerLocationRemovalLink './workspace-rule-link.bicep' = {
+  name: 'notification-platform-workspace-rule-link'
+  params: {
+    location: location
+    name: logAnalyticsWorkspaceName
+    properties: union(workspaceProperties, {
+      defaultDataCollectionRuleResourceId: callerLocationRemoval.id
+    })
+    tags: tags
   }
 }
 

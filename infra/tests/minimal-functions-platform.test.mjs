@@ -55,6 +55,17 @@ function computeTemplate() {
   return compute().properties.template;
 }
 
+function observability() {
+  return resourcesOfType('Microsoft.Resources/deployments').find(
+    ({ name }) => name === 'notification-platform-observability',
+  ).properties.template;
+}
+
+const workspaceId =
+  "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsWorkspaceName'))]";
+const ruleId =
+  "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRuleName'))]";
+
 describe('minimal Functions platform Bicep module', () => {
   it('keeps one small environment-independent interface', () => {
     assert.deepEqual(Object.keys(compiledTemplate.parameters).sort(), [
@@ -233,7 +244,7 @@ describe('minimal Functions platform Bicep module', () => {
       ),
       {
         applicationInsights: [1, 260],
-        dataCollectionRule: [3, 44],
+        dataCollectionRule: [1, 64],
         deploymentContainer: [3, 63],
         functionApp: [2, 60],
         functionPlan: [1, 60],
@@ -487,15 +498,15 @@ describe('minimal Functions platform Bicep module', () => {
   });
 
   it('drops caller location before Application Insights rows are stored', () => {
-    const observability = resourcesOfType(
-      'Microsoft.Resources/deployments',
-    ).find(({ name }) => name === 'notification-platform-observability')
-      .properties.template;
     const rule = oneResource('Microsoft.Insights/dataCollectionRules');
     const [dataFlows] = rule.properties.copy;
 
     assert.equal(rule.kind, 'WorkspaceTransforms');
-    assert.deepEqual(observability.variables.tablesWithCallerLocation, [
+    assert.equal(rule.name, "[parameters('dataCollectionRuleName')]");
+    assert.deepEqual(rule.properties.destinations, {
+      logAnalytics: [{ name: 'workspace', workspaceResourceId: workspaceId }],
+    });
+    assert.deepEqual(observability().variables.tablesWithCallerLocation, [
       'AppAvailabilityResults',
       'AppBrowserTimings',
       'AppDependencies',
@@ -519,11 +530,36 @@ describe('minimal Functions platform Bicep module', () => {
       transformKql:
         'source | project-away ClientCity, ClientStateOrProvince, ClientCountryOrRegion',
     });
-    // The rule does nothing until the workspace names it as its default.
+  });
+
+  it('links the rule in a second workspace write, after the rule exists', () => {
+    const { resources, variables } = observability();
+    const firstWrite = resources.find(
+      ({ type }) => type === 'Microsoft.OperationalInsights/workspaces',
+    );
+    const link = resources.find(
+      ({ name }) => name === 'notification-platform-workspace-rule-link',
+    );
+
+    // Azure refuses a link when a workspace is created.
+    assert.equal(firstWrite.properties, "[variables('workspaceProperties')]");
+    assert.ok(
+      !('defaultDataCollectionRuleResourceId' in variables.workspaceProperties),
+    );
+
+    assert.deepEqual(link.dependsOn, [ruleId]);
     assert.equal(
-      oneResource('Microsoft.OperationalInsights/workspaces').properties
-        .defaultDataCollectionRuleResourceId,
-      "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRuleName'))]",
+      link.properties.parameters.name.value,
+      "[parameters('logAnalyticsWorkspaceName')]",
+    );
+    // The second write repeats every property so it changes only the link.
+    assert.equal(
+      link.properties.parameters.properties.value,
+      `[union(variables('workspaceProperties'), createObject('defaultDataCollectionRuleResourceId', ${ruleId.slice(1, -1)}))]`,
+    );
+    assert.equal(
+      link.properties.template.resources[0].properties,
+      "[parameters('properties')]",
     );
   });
 

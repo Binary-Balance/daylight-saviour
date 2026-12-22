@@ -26,8 +26,8 @@ type PlatformResourceNames = {
   @maxLength(260)
   applicationInsights: string
 
-  @minLength(3)
-  @maxLength(44)
+  @minLength(1)
+  @maxLength(64)
   dataCollectionRule: string
 
   @minLength(3)

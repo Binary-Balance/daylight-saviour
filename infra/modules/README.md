@@ -54,7 +54,7 @@ Bicep validates current Azure minimum and maximum lengths and rejects unknown fi
 - Function App: 2–60 alphanumeric characters or hyphens; start and end with alphanumeric.
 - Key Vault: 3–24 alphanumeric characters or hyphens; start with a letter and end with alphanumeric.
 - Log Analytics workspace: 4–63 alphanumeric characters or hyphens; start and end with alphanumeric.
-- Data collection rule: 3–44 alphanumeric characters or hyphens; start and end with alphanumeric. Azure's naming rules list no limit for this type, so the range is a cautious one.
+- Data collection rule: 1–64 characters, the limit Azure enforces. Azure documents no character rule for it, so keep to alphanumeric characters and hyphens.
 - Function plan, Application Insights, and runtime identity use Azure limits enforced at the interface; this module recommends lowercase alphanumeric names with hyphens for consistent portable compositions.
 
 Global names remain caller responsibility. Module never generates names or embeds environment identifiers.
@@ -72,7 +72,8 @@ Global names remain caller responsibility. Module never generates names or embed
   separate default-off gate for the owner-controlled Change Reminder test
   endpoint.
 - Function App logs, Key Vault audit events, and supported platform metrics route to Log Analytics. Application Insights local authentication is disabled.
-- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table that has them, so they are never stored. Rows stored before the rule was deployed keep theirs until they age out.
+- Application Insights works out a city, state and country from each caller's IP address and has no setting to stop it. A data collection rule on the workspace drops those three columns from every Application Insights table the component writes to, so they are stored empty. Azure refuses the rule's link when a workspace is created, so each deployment writes the workspace, then the rule, then the workspace again with the link. A later deployment keeps the link throughout. On a new workspace the rule works as soon as the deployment finishes. A workspace that already receives telemetry keeps storing them for a while after the rule is first linked: Microsoft says to allow about 30 minutes. Rows stored before then keep their location until they age out.
+- A workspace restored after deletion refuses the rule for a minute or two, so the first deployment after a restore fails with `InvalidOutputTable`. Deploy again. A workspace deleted with its link in place also refuses Application Insights telemetry until some minutes after the rule is back, so no row is stored with a location in between.
 
 Public endpoints remain enabled for this minimal stack. Private networking requires a separate module or deliberate extension because it changes Flex Consumption routing and deployment-storage requirements.
 
