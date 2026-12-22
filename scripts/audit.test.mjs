@@ -17,7 +17,7 @@ const advisory = (name, url, severity) => ({
 });
 
 const audit = () => ({
-  metadata: { vulnerabilities: { high: 3, moderate: 4 } },
+  metadata: { vulnerabilities: { high: 7, moderate: 2 } },
   vulnerabilities: {
     '@expo/fingerprint': {
       severity: 'moderate',
@@ -67,23 +67,41 @@ const audit = () => ({
       effects: ['@expo/fingerprint'],
       nodes: nodesOf('minimatch'),
     },
-    glob: {
-      severity: 'moderate',
+    parse5: {
+      severity: 'high',
       via: [
         advisory(
-          'glob',
-          'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
-          'moderate',
+          'parse5',
+          'https://github.com/advisories/GHSA-wp8c-jm64-5g84',
+          'high',
         ),
       ],
-      effects: ['test-exclude'],
-      nodes: nodesOf('glob').reverse(),
+      effects: ['jsdom'],
+      nodes: ['node_modules/parse5'],
     },
-    'test-exclude': {
-      severity: 'moderate',
-      via: ['glob'],
+    jsdom: {
+      severity: 'high',
+      via: ['parse5'],
       effects: [],
-      nodes: ['node_modules/test-exclude'],
+      nodes: ['node_modules/jsdom'],
+    },
+    plist: {
+      severity: 'high',
+      via: [
+        advisory(
+          'plist',
+          'https://github.com/advisories/GHSA-rwwr-mcmf-whxp',
+          'high',
+        ),
+      ],
+      effects: ['simple-plist'],
+      nodes: ['node_modules/plist'],
+    },
+    'simple-plist': {
+      severity: 'high',
+      via: ['plist'],
+      effects: [],
+      nodes: ['node_modules/simple-plist'],
     },
   },
 });
@@ -236,22 +254,28 @@ test('rejects a second installed copy of an excepted package', () => {
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
-test('rejects a new installed copy of a package with several', () => {
+test('rejects a new installed copy of a nested package', () => {
   const report = audit();
-  report.vulnerabilities.glob.nodes.push('node_modules/other/glob');
+  report.vulnerabilities.minimatch.nodes.push('node_modules/other/minimatch');
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
-test('rejects a removed installed copy of a package with several', () => {
+test('rejects a replaced installed copy of a nested package', () => {
   const report = audit();
-  report.vulnerabilities.glob.nodes.pop();
+  report.vulnerabilities.minimatch.nodes[0] = 'node_modules/other/minimatch';
   assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
 });
 
-test('rejects a replaced installed copy of a package with several', () => {
-  const report = audit();
-  report.vulnerabilities.glob.nodes[0] = 'node_modules/other/glob';
-  assert.throws(() => validateAudit(report, lock), /unexpected advisories/i);
+test('rejects a replaced direct dependent of an excepted package', () => {
+  const packages = {
+    ...lock.packages,
+    'node_modules/other': { dependencies: { minimatch: '' } },
+  };
+  delete packages['node_modules/eslint'];
+  assert.throws(
+    () => validateAudit(audit(), { packages }),
+    /unexpected advisories/i,
+  );
 });
 
 test('rejects an excepted package with a new direct dependent', () => {
