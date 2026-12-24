@@ -17,7 +17,7 @@ const advisory = (name, url, severity) => ({
 });
 
 const audit = () => ({
-  metadata: { vulnerabilities: { high: 7, moderate: 2 } },
+  metadata: { vulnerabilities: { high: 5, moderate: 2 } },
   vulnerabilities: {
     '@expo/fingerprint': {
       severity: 'moderate',
@@ -84,24 +84,6 @@ const audit = () => ({
       via: ['parse5'],
       effects: [],
       nodes: ['node_modules/jsdom'],
-    },
-    plist: {
-      severity: 'high',
-      via: [
-        advisory(
-          'plist',
-          'https://github.com/advisories/GHSA-rwwr-mcmf-whxp',
-          'high',
-        ),
-      ],
-      effects: ['simple-plist'],
-      nodes: ['node_modules/plist'],
-    },
-    'simple-plist': {
-      severity: 'high',
-      via: ['plist'],
-      effects: [],
-      nodes: ['node_modules/simple-plist'],
     },
   },
 });
