@@ -17,7 +17,7 @@ const advisory = (name, url, severity) => ({
 });
 
 const audit = () => ({
-  metadata: { vulnerabilities: { high: 7, moderate: 2 } },
+  metadata: { vulnerabilities: { high: 5, moderate: 2 } },
   vulnerabilities: {
     '@expo/fingerprint': {
       severity: 'moderate',

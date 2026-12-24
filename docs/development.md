@@ -67,7 +67,7 @@ requires. Remove this exception when Router adopts a compatible patched parser.
 `expo-router` 58.0.28 no longer depends on `query-string`, so an Expo 58 upgrade
 would do this.
 
-Four more advisories have no compatible patched release. They affect only
+Three more advisories have no compatible patched release. They affect only
 build, test and lint tooling, and none of these packages appears in the
 exported web or Android bundle:
 
