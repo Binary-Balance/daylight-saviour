@@ -92,14 +92,6 @@ exported web or Android bundle:
   `parse5` 7, and `jest-expo` 57 requires the Jest 29 environment that brings
   `jsdom` 20.
 
-- `plist` 3.1.1, required by `simple-plist`, which Expo's config plugins reach
-  through `xcode`
-  ([GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)):
-  a crafted binary property list makes `parseBinary` exhaust memory. The 3.1.1
-  copy has no `parseBinary`: it parses only XML property lists, and
-  `simple-plist` reads binary ones with `bplist-parser`. Version 5.0.1 is
-  patched, but the latest `simple-plist` requires `plist` 3.
-
 Remove each exception when its dependents accept a patched release.
 
 Portable signed-pack verification pins `@noble/ed25519` 3.1.0 and

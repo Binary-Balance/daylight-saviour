@@ -85,24 +85,6 @@ const audit = () => ({
       effects: [],
       nodes: ['node_modules/jsdom'],
     },
-    plist: {
-      severity: 'high',
-      via: [
-        advisory(
-          'plist',
-          'https://github.com/advisories/GHSA-rwwr-mcmf-whxp',
-          'high',
-        ),
-      ],
-      effects: ['simple-plist'],
-      nodes: ['node_modules/plist'],
-    },
-    'simple-plist': {
-      severity: 'high',
-      via: ['plist'],
-      effects: [],
-      nodes: ['node_modules/simple-plist'],
-    },
   },
 });
 

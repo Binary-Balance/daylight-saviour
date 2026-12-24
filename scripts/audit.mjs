@@ -61,12 +61,6 @@ export const exceptions = [
     severity: 'high',
     dependents: ['node_modules/@types/jsdom', 'node_modules/jsdom'],
   },
-  {
-    name: 'plist',
-    url: 'https://github.com/advisories/GHSA-rwwr-mcmf-whxp',
-    severity: 'high',
-    dependents: ['node_modules/simple-plist'],
-  },
 ];
 const severities = new Set(['moderate', 'high', 'critical']);
 const validSeverities = new Set(['info', 'low', ...severities]);
